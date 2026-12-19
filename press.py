@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 import time
 
-from match import Match
+from match import Match, strip
 from proof import TITLE
-from walk import Walk
+from walk import CLOCKS, Walk
 
 OPENING = 1024
 INTERVAL = 10_000_000_000  # Nanoseconds per completed turn, outside the game.
@@ -87,9 +87,28 @@ class Press:
     def load(self, folder):
         state = json.loads(read(folder / "state.json"))
         rules = {"original": Match, "walk": Walk}[state.get("rules", "original")]
-        return rules(**state["match"]), state["instant"]
+        data = state["match"]
+        if rules is Walk and "clock" not in data:
+            # Old copies used the circuit clock. Count only the visits after
+            # the handover, leaving the original files untouched.
+            data["clock"] = "circuit"
+            previous = state
+            start = 0
+            while previous.get("parent"):
+                previous = json.loads(read(self.vault / previous["parent"] / "state.json"))
+                if previous.get("rules") != "walk":
+                    start = previous["match"]["turn"]
+                    break
+            coin = strip()
+            visits = [0, 0]
+            for i in range(start, data["turn"]):
+                visits[i % 2] += 1 if coin[i % len(coin)] == "H" else 2
+            if data["midstride"]:
+                visits[data["turn"] % 2] += 1
+            data["visits"] = visits
+        return rules(**data), state["instant"]
 
-    def walk(self, path, game, now, beats, manuscript=None):
+    def walk(self, path, game, now, beats, manuscript=None, clock=None):
         """Begin a separate continuation from the printed instant."""
         if beats < 0:
             raise ValueError("The number of word visits must be nonnegative.")
@@ -99,9 +118,11 @@ class Press:
         match, _ = self.load(parent)
         if isinstance(match, Match):
             match = Walk.from_match(match)
+        if clock is not None:
+            match.set_clock(clock)
         if manuscript is not None:
             match = match.revise(manuscript)
-        match.play(beats)
+        match.play_beats(beats)
         return self.print(match, game, now, parent)
 
     def pull(self, game, now):
@@ -141,6 +162,7 @@ def main():
     walk = commands.add_parser("walk", help="walk from a saved impression")
     walk.add_argument("--game", required=True)
     walk.add_argument("--beats", type=int, default=65_536)
+    walk.add_argument("--clock", choices=CLOCKS, help="override the walking clock on this branch")
     walk.add_argument("--text", type=Path, help="edited manuscript to put in play first")
     edit = commands.add_parser("edit")
     resume = commands.add_parser("resume")
@@ -158,7 +180,7 @@ def main():
             result = press.start(args.game, read(args.english), read(args.french), now)
         elif args.op == "walk":
             result = press.walk(args.impression, args.game, now, args.beats,
-                                read(args.text) if args.text else None)
+                                read(args.text) if args.text else None, args.clock)
         elif args.op == "edit":
             result = press.edit(args.impression)
         elif args.op == "resume":

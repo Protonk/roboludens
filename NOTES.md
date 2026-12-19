@@ -256,3 +256,21 @@ it up early to answer the other player. Asking costs a beat per word of
 the two French cues. The players keep walking. The old endings choose
 the machine and the pieces in hand when the answer arrives supply the
 settings. Only a pair that still fits can trade places.
+
+### Two walking clocks
+
+New walks use `intercalary`. If a player returns to the very place they
+picked up an offer just as it expires, they can pass it empty-handed.
+A reply or an explanation already on the way takes precedence. The
+`circuit` clock immediately picks up at that same place. On a short
+page those two clocks make quite different games.
+
+Use `Walk.open(english, french, clock="circuit")` for the earlier rule.
+An original match advances by `play_turns(n)`. A walk advances by
+`play_beats(n)`. Both still accept `play(n)`. A beat visits one place.
+H gives a player one beat, T gives them two consecutive beats. Then the
+other player takes over.
+
+The press remembers the clock with each impression. Older walks retain
+`circuit`. Use `--clock intercalary` or `--clock circuit` with
+`press.py walk` to choose a different clock on a new branch.

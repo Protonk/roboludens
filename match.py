@@ -174,7 +174,10 @@ class Match(Tape):
     def exchange(self, reply):
         self.offer = self.swap(self.offer, reply)
 
-    def play(self, turns):
+    def play_turns(self, turns):
+        """One turn completes an offer or the search for a reply."""
+        if turns < 0:
+            raise ValueError("Give a nonnegative number of turns.")
         coin = strip()
         for _ in range(turns):
             seat = self.turn % 2
@@ -190,3 +193,5 @@ class Match(Tape):
             stride = 1 if coin[self.turn % len(coin)] == "H" else 2
             self.at[seat] = (start + step*stride) % len(self.words)
             self.turn += 1
+
+    play = play_turns

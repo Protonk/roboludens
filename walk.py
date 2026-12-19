@@ -5,6 +5,8 @@ from typing import Optional
 
 from match import LEAF, Tape, strip
 
+CLOCKS = ("intercalary", "circuit")
+
 
 @dataclass
 class Walk(Tape):
@@ -15,17 +17,32 @@ class Walk(Tape):
     asker: Optional[int] = None
     delay: int = 0
     machine: Optional[str] = None
+    clock: str = "intercalary"
+    visits: list[int] = field(default_factory=lambda: [0, 0])
+
+    def set_clock(self, clock):
+        if clock not in CLOCKS:
+            raise ValueError(f"Unknown walking clock {clock!r}.")
+        self.clock = clock
 
     @classmethod
-    def from_match(cls, m):
+    def open(cls, english, french=None, *, clock="intercalary"):
+        w = super().open(english, french)
+        w.set_clock(clock)
+        return w
+
+    @classmethod
+    def from_match(cls, m, *, clock="intercalary"):
         """Take over at an old impression, including a possible return offer."""
         w = cls(m.words.copy(), m.gaps.copy(), m.cues.copy(),
                 m.at.copy(), m.bits.copy(), m.turn)
+        w.set_clock(clock)
         if m.offer is not None:
             w.hold(1-m.turn % 2, m.offer)
         return w
 
     def carry_into(self, new, carry):
+        new.clock, new.visits = self.clock, self.visits.copy()
         new.midstride = self.midstride
         new.asker, new.delay, new.machine = self.asker, self.delay, self.machine
         for seat, hand in enumerate(self.hands):
@@ -62,6 +79,7 @@ class Walk(Tape):
         self.delay = 0
 
     def visit(self, seat):
+        self.visits[seat] += 1
         i = self.at[seat]
         self.at[seat] = (i + (1, -1)[seat]) % len(self.words)
         # Each hand can keep one offer over a leaf of its own journey.
@@ -70,6 +88,12 @@ class Walk(Tape):
         reply = self.here(other, i) if other else None
         if reply:
             self.hold(seat, reply)
+        elif (self.clock == "intercalary" and self.asker is None
+              and self.left_to_walk[seat] == 1 and self.hands[seat]
+              and i == self.hands[seat][0]):
+            # Back at the pickup on the very beat the offer expires.
+            # Walk past empty-handed. The other player still gets their turn.
+            self.hold(seat, None)
         elif self.left_to_walk[seat] <= 1:
             self.hold(seat, (i, self.reach(i)))
         else:
@@ -84,7 +108,10 @@ class Walk(Tape):
         elif reply:
             self.settle(seat)
 
-    def play(self, beats):
+    def play_beats(self, beats):
+        """One beat visits one starting place, even halfway through a stride."""
+        if beats < 0:
+            raise ValueError("Give a nonnegative number of visits.")
         coin = strip()
         for _ in range(beats):
             self.visit(self.turn % 2)
@@ -93,3 +120,5 @@ class Walk(Tape):
                 self.midstride = False
             else:
                 self.midstride = True
+
+    play = play_beats
