@@ -1,0 +1,5 @@
+# 19 December 2026
+
+**Protonk**
+
+I think I need to carefully intervene here. We have a trouble. It's not in your plan or my plan; it's intrinsic to the endeavor. You're focused on "It learned a distinction". I understand. But I'm building this network because I think if we **forget or invert** that question we might be able to learn ***what it made of the other player***. Think about your last line, " what we had wanted to watch was the occasion on which it learned that it could afford to forget it" You're right. What I want to be able to watch is forgetting that allows continuation. I think I want to tell you that you're so close to what I want but you must embrace that learning is a forgetting of some earlier configuration. It can't be total obliviation, some thread survives. I want to know what the machine can forget and keep playing and I'm **willing** to accept that sometimes I might be watching a really good performance of forgetting, not the real thing. Reply with comments on just how this changes things for you.

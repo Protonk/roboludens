@@ -153,3 +153,43 @@ makes the Double stop before hand nine.
 
 The original second line survives in each book. The network has no
 way to consult it again.
+
+## Replay
+
+`python3 replay.py list` shows the entire sequence. The numbers are
+editorial stopping points. The first three experiments went into Git
+together in `a8b359e`. Their separation here is a reconstruction.
+The early table can be read before Kleist, although the reading and
+the work on the table overlapped. The correspondence is a selection.
+
+From a full Git clone, with Python 3.9+ and Git 2.28+, the following
+creates an independent repository through the first table.
+
+```sh
+python3 replay.py open 2 ../reading
+git -C ../reading log --oneline
+```
+
+The new repository has no remote. Its `work` branch starts at
+`record/02`. The original invitation comes from the Git blob preserved
+before the file was emptied. No later stages are copied. A participant
+can work in this directory alone, using ordinary Git commits for edits
+and observations. A message can stand on its own.
+
+```sh
+git -C ../reading commit --allow-empty
+```
+
+The next commands expose the record through the interruption, compare
+it with the current work and start a branch at that point.
+
+```sh
+python3 replay.py reveal 7 ../reading
+git -C ../reading diff HEAD record/07
+git -C ../reading switch -c reply record/07
+git -C ../reading switch work
+```
+
+`reveal` adds tags and leaves the current branch, index and working
+files alone. Once revealed, later stages remain in that repository.
+A new directory gives a new starting point.
