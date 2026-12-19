@@ -1,11 +1,20 @@
 """The walking press. A beat buys a visit to one place on the tape."""
 
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Optional
 
-from experiments.press.match import LEAF, Tape, strip
+from experiments.press.match import LEAF, WORD, Tape, strip
 
 CLOCKS = ("intercalary", "circuit")
+POLICIES = ("original", "names", "wrestler")
+
+
+def index_names(words, french):
+    """Keep the French order of exact, capitalized singletons on both pages."""
+    source = WORD.findall(french)
+    en, fr = Counter(words), Counter(source)
+    return [word for word in source if word[0].isupper() and en[word] == fr[word] == 1]
 
 
 @dataclass
@@ -19,6 +28,8 @@ class Walk(Tape):
     machine: Optional[str] = None
     clock: str = "intercalary"
     visits: list[int] = field(default_factory=lambda: [0, 0])
+    policy: str = "original"
+    names: list[str] = field(default_factory=list)
 
     def set_clock(self, clock):
         if clock not in CLOCKS:
@@ -26,9 +37,14 @@ class Walk(Tape):
         self.clock = clock
 
     @classmethod
-    def open(cls, english, french=None, *, clock="intercalary"):
+    def open(cls, english, french=None, *, clock="intercalary", policy="original"):
+        if policy not in POLICIES:
+            raise ValueError(f"Unknown policy {policy!r}.")
         w = super().open(english, french)
         w.set_clock(clock)
+        w.policy = policy
+        if french and policy == "names":
+            w.names = index_names(w.words, french)
         return w
 
     @classmethod
@@ -42,6 +58,9 @@ class Walk(Tape):
         return w
 
     def carry_into(self, new, carry):
+        new.policy = self.policy
+        counts = Counter(new.words)
+        new.names = [word for word in self.names if counts[word] == 1]
         new.clock, new.visits = self.clock, self.visits.copy()
         new.midstride = self.midstride
         new.asker, new.delay, new.machine = self.asker, self.delay, self.machine
@@ -53,6 +72,29 @@ class Walk(Tape):
     def hold(self, seat, piece):
         self.hands[seat] = list(piece) if piece else None
         self.left_to_walk[seat] = min(LEAF, len(self.words)) if piece else 0
+
+    def in_order(self, offer, reply):
+        """Only compare two hands that each carry one indexed occurrence."""
+        ranks = []
+        for start, end in (offer, reply):
+            hits = [self.names.index(w) for w in self.words[start:end] if w in self.names]
+            if len(hits) != 1:
+                return None
+            ranks.append(hits[0])
+        return (offer[0] < reply[0]) == (ranks[0] < ranks[1])
+
+    def decide(self, seat, offer, reply, french=False, machine=None):
+        if self.policy == "wrestler":
+            return "take"
+        if self.names:
+            ordered = self.in_order(offer, reply)
+            if ordered is not None and not french:
+                return "ask"
+            # At delivery check the hands now present. Agreement vetoes a
+            # crossing. Disagreement still has to win the ordinary wager.
+            if ordered:
+                return "pass"
+        return super().decide(seat, offer, reply, french, machine)
 
     def ask(self, seat):
         # The old endings settle the machine. The two lengths will be read

@@ -1,11 +1,12 @@
 """A portable position contains only data. No file or Git history is needed."""
 
+from collections import Counter
 from dataclasses import asdict
 import json
 from pathlib import Path
 
 from experiments.press.match import LEAF, WORD, Match
-from experiments.press.walk import CLOCKS, Walk
+from experiments.press.walk import CLOCKS, POLICIES, Walk
 
 FORMAT = "robo-ludens/1"
 RULES = {"match": Match, "walk": Walk}
@@ -14,7 +15,7 @@ GROUPS = {
     "hands": ("offer", "hands", "left_to_walk"),
     "places": ("at",),
     "question": ("asker", "machine", "delay"),
-    "french": ("cues",),
+    "french": ("cues", "names"),
     "time": ("turn", "midstride", "visits"),
 }
 
@@ -22,6 +23,10 @@ GROUPS = {
 def dumps(game, *, omit=()):
     """Omitted fields are absent from the delivery, including coupled counters."""
     data = asdict(game)
+    if data.get("policy") == "original":
+        data.pop("policy")
+    if not data.get("names"):
+        data.pop("names", None)
     for group in omit:
         if group not in GROUPS:
             raise ValueError(f"Unknown omission {group!r}.")
@@ -78,6 +83,12 @@ def loads(text):
         _require(piece(game.offer), "offer")
         return game
     _require(game.clock in CLOCKS, "clock")
+    _require(game.policy in POLICIES, "policy")
+    counts = Counter(words)
+    _require(isinstance(game.names, list) and
+             (game.policy == "names" or not game.names) and
+             all(isinstance(w, str) and counts[w] == 1 and w[0].isupper()
+                 for w in game.names) and len(set(game.names)) == len(game.names), "names")
     _require(type(game.midstride) is bool, "midstride")
     _require(_pair(game.visits, _integer), "visits")
     _require(_pair(game.hands, piece), "hands")

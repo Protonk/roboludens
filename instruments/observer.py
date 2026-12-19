@@ -96,6 +96,11 @@ class _Witness:
 
     def decide(self, seat, offer, reply, french=False, machine=None):
         old = self.bits[seat]
+        ordered = self.in_order(offer, reply) if getattr(self, "names", []) else None
+        if ordered is not None:
+            self.counts["comparisons" if french else "name_requests"] += 1
+            if french and ordered:
+                self.counts["vetoes"] += 1
         move = super().decide(seat, offer, reply, french, machine)
         self.counts["decisions"] += 1
         if french:
@@ -111,6 +116,8 @@ class _Witness:
             elif move == "take" and not self.fits(offer, reply):
                 action = "take (no longer fits)"
             language = "French" if french else "English"
+            if ordered is not None:
+                language += (" (order veto)" if ordered else " (crossed)") if french else " (names)"
             self.report(f"{self.now}   {NAMES[seat]}   {language}   "
                         f"{old:+} → {self.bits[seat]:+}   {action}")
         return move
@@ -150,5 +157,7 @@ def observe(game, steps, report=None):
 
 
 def summary(counts):
-    return "   ".join(f"{key} {counts[key]}" for key in
-                      ("encounters", "decisions", "questions", "returns", "changes", "exchanges"))
+    keys = ["encounters", "decisions", "questions", "returns", "changes", "exchanges"]
+    if counts["name_requests"] or counts["comparisons"]:
+        keys.extend(("name_requests", "comparisons", "vetoes"))
+    return "   ".join(f"{key} {counts[key]}" for key in keys)

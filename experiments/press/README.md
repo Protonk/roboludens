@@ -36,5 +36,18 @@ After 65,536 beats, can a reader tell which account the players received?
 [Keep the original result](../../tests/test_assault.py) ·
 `python3 -m unittest tests.test_assault`
 
+The optional `names` rule marks words capitalized and spelled exactly
+alike that occur just once in each manuscript. It remembers their French
+order outside the players. A sentence opener can qualify by accident.
+
+When each hand carries one marked word, a question goes to the French.
+By the time the answer arrives the players may be holding something else.
+If the two present hands each carry one mark and their order agrees with
+the French, the exchange is refused. Otherwise the usual wager decides.
+Try *Louise est frappée par Jeanne.*
+
+The original press still plays by default. The `wrestler` takes every
+eligible exchange without consulting either network.
+
 [Instruments](../../instruments/README.md) · [The press](../../NOTES.md#the-press) ·
 [Other entrances](../../ONBOARDING.md)
