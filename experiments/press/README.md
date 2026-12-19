@@ -25,5 +25,16 @@ python3 -m instruments positions/door.json --edit local/door.txt --beats 60 -o l
 You can also send in a page of your own with
 `python3 -m instruments local/door.txt --english --beats 60`.
 
+## Who struck whom?
+
+> They named Jeanne as the aggressor. They named Louise as the victim.
+
+Give the walking press this page twice. The first time the French says
+*Jeanne frappe Louise.* The second time it says *Louise frappe Jeanne.*
+After 65,536 beats, can a reader tell which account the players received?
+
+[Keep the original result](../../tests/test_assault.py) ·
+`python3 -m unittest tests.test_assault`
+
 [Instruments](../../instruments/README.md) · [The press](../../NOTES.md#the-press) ·
 [Other entrances](../../ONBOARDING.md)
