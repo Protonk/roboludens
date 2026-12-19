@@ -6,3 +6,6 @@ __pycache__/
 /output/pdf/
 /output/*.txt
 /tmp/pdfs/
+
+# Personal continuations and manuscripts
+/local/
