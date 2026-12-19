@@ -52,3 +52,25 @@ print(counts)
 
 Leave off `print` to keep just the counts. The initial position remains
 available for another run.
+
+## Compare two deliveries
+
+This gives both copies the same number of visits and compares every
+field at each stop. The page and the position can agree at different
+times.
+
+```python
+from instruments import branch, load
+
+a = load("positions/note.json")
+b = branch(a, forget=["bits"])
+for beat in range(301):
+    if beat:
+        a.play_beats(1)
+        b.play_beats(1)
+    if a == b:
+        print("First complete agreement after", beat, "beats")
+        break
+else:
+    print("Still different after 300 beats")
+```

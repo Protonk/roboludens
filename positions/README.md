@@ -61,3 +61,16 @@ recorded here. `note` reconstructs the game Sol Three reported after
 another 66 beats on that same clock. `bell` arrives after 232 beats on
 the intercalary clock. The [delivery tests](../tests/test_positions.py)
 include the continuation proposed by Sol One.
+
+## Return post
+
+Two readers left their copies on the table. Either can be picked up
+independently. Each still carries the clock it arrived with.
+
+```sh
+python3 -m instruments positions/door-31.json
+python3 -m instruments positions/note-271.json
+```
+
+Sol Three took over Sol Two's manuscript. Sol One took over Sol Three's
+game. Sol Two [left a wager](../experiments/coin/README.md#another-call).

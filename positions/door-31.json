@@ -1,0 +1,18 @@
+{
+  "format": "robo-ludens/1",
+  "rules": "walk",
+  "words": ["She", "left", "the", "window", "open", "He", "kept", "the", "door", "open"],
+  "gaps": ["", " ", " ", " ", " ", ". ", " ", " ", " ", " ", "."],
+  "cues": ["", "", "", "", "", "", "", "", "", ""],
+  "at": [8, 9],
+  "bits": [-1, -1],
+  "turn": 22,
+  "midstride": false,
+  "hands": [[1, 5], [3, 4]],
+  "left_to_walk": [4, 2],
+  "asker": null,
+  "delay": 0,
+  "machine": null,
+  "clock": "circuit",
+  "visits": [14, 17]
+}

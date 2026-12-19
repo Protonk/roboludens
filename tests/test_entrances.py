@@ -50,3 +50,15 @@ class Entrances(unittest.TestCase):
             direct = run("-m", "instruments", "positions/note.json", "--beats", "205")
             self.assertTrue(received.endswith(direct))
             self.assertIn("Visits since handover   271", received)
+
+    def test_returned_positions(self):
+        note = load(ROOT / "positions/note.json")
+        note.play_beats(205)
+        self.assertEqual(note, load(ROOT / "positions/note-271.json"))
+        door = load(ROOT / "positions/door.json")
+        changed = door.revise(door.text().replace("shut", "open"))
+        changed.play_beats(31)
+        self.assertEqual(changed, load(ROOT / "positions/door-31.json"))
+        page = changed.text()
+        changed.play_beats(1)
+        self.assertNotEqual(page, changed.text())

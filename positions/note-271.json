@@ -1,0 +1,18 @@
+{
+  "format": "robo-ludens/1",
+  "rules": "walk",
+  "words": ["We", "left", "a", "flower", "on", "the", "door", "They", "left", "a", "note", "on", "the", "grave"],
+  "gaps": ["", " ", " ", " ", " ", " ", " ", ". ", " ", " ", " ", " ", " ", " ", "."],
+  "cues": ["Nous", "avons", "laissé", "une", "mot", "sur", "la porte", "Ils", "ont", "laissé", "un", "fleur", "sur", "la tombe"],
+  "at": [0, 1],
+  "bits": [1, 1],
+  "turn": 191,
+  "midstride": true,
+  "hands": [null, [9, 11]],
+  "left_to_walk": [0, 14],
+  "asker": null,
+  "delay": 0,
+  "machine": null,
+  "clock": "circuit",
+  "visits": [136, 135]
+}
