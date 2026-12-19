@@ -6,6 +6,7 @@ from pathlib import Path
 from experiments.press.match import Match
 from experiments.press.press import Press, read
 from experiments.press.walk import CLOCKS, Walk
+from .observer import observe, possibility, reading, summary
 from .position import GROUPS, branch, load, save
 
 
@@ -45,6 +46,9 @@ def main():
     step = p.add_mutually_exclusive_group()
     step.add_argument("--beats", type=int, help="advance a walk by this many word visits")
     step.add_argument("--turns", type=int, help="advance a match by this many turns")
+    p.add_argument("--watch", action="store_true", help="read the clocks and both hands")
+    p.add_argument("--trace", action="store_true", help="report encounters in this continuation")
+    p.add_argument("--possible", action="store_true", help="look for a legal pair on the final page")
     p.add_argument("-o", "--out", type=Path, help="new position file")
     p.add_argument("--omit", action="append", default=[], choices=GROUPS, help="leave out of delivery")
     args = p.parse_args()
@@ -54,14 +58,21 @@ def main():
         p.error("--omit needs an outgoing file (-o)")
     try:
         game = receive(args)
-        if args.beats is not None:
-            if not isinstance(game, Walk):
-                p.error("Use --turns for a match or add --walk to start walking.")
-            game.play_beats(args.beats)
-        if args.turns is not None:
-            if not isinstance(game, Match):
-                p.error("Use --beats for a walk.")
-            game.play_turns(args.turns)
+        if args.beats is not None and not isinstance(game, Walk):
+            p.error("Use --turns for a match or add --walk to start walking.")
+        if args.turns is not None and not isinstance(game, Match):
+            p.error("Use --beats for a walk.")
+        steps = args.beats or args.turns or 0
+        if args.trace or args.watch:
+            game, counts = observe(game, steps, print if args.trace else None)
+            if steps:
+                print(summary(counts))
+            print(reading(game))
+            print()
+        else:
+            game.play(steps)
+        if args.possible:
+            print(possibility(game))
         if args.out:
             save(game, args.out, omit=args.omit)
         print(game.text())
