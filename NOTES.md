@@ -26,11 +26,11 @@ python3 first.py
 python3 -m unittest -v
 ```
 
-The dealer reads one line of [opening.txt](opening.txt) per hand. These
+The dealer reads one line of [opening.txt](experiments/table/opening.txt) per hand. These
 are the first twelve pairs from `appointments(answers())` in Underhand's
 [TABANRNG](https://github.com/Protonk/underhand/tree/main/clients/tabanrng).
 Column one gives the date. Column two
-selects A on zero and B on one. The check in [test_table.py](test_table.py)
+selects A on zero and B on one. The check in [test_table.py](tests/test_table.py)
 reconstructs the pairs by multiplying from one through tick 200.
 
 The players never receive the dates. The waiting player sees how long the
@@ -40,7 +40,7 @@ dealer during a trial.
 
 Each event keeps the player's view before acting and the private receipt
 that followed. The public tape keeps only the name, ordered settings and
-dial reading of each commitment. In [table.py](table.py), `alternate`
+dial reading of each commitment. In [table.py](experiments/table/table.py), `alternate`
 chooses who acts next. The clock measures the wait separately.
 
 This replay stops at the first choice that needs to be made again.
@@ -68,7 +68,7 @@ python3 reflection.py --swap --read player
 ```
 
 The Double starts on the left. The left chair opens with `++`. Both
-players then use [the original echo rule](first.py#L45) on the last line
+players then use [the original echo rule](experiments/table/first.py#L45) on the last line
 they encounter. They keep the first sign and flip the second if the dial
 was high. They always predict 9/16. Neither probes or learns in this run.
 
@@ -87,7 +87,7 @@ the two knob positions for both players on input and output. Combine these
 freely. Every run uses the same twelve deals in the same order. Use
 `--trace` alone to see the original seating.
 
-The [comparison](reflection.py) aligns runs by hand. The dealer records
+The [comparison](experiments/reflection/reflection.py) aligns runs by hand. The dealer records
 names and physical moves. Each player sees authors as *me* and *other*,
 the tape in reading order, waits and private receipts in time order, and
 all settings in local knob order. The dealer records which line supplied
@@ -200,7 +200,7 @@ Run `python3 catch.py` and open `catch.html`. The slider holds the first
 eleven moves. Playing for either side replaces the continuation from there.
 **Save a copy** keeps the page and its history together.
 
-The players use the sixteen possible replies from [again.py](again.py).
+The players use the sixteen possible replies from [again.py](experiments/table/again.py).
 A word gets one sign, a phrase the other. Matching last letters deal A.
 Asking holds the turn and brings the French cues into play. The cursors
 walk one or two places on a loop of the first 2,048 TABANRNG decisions.

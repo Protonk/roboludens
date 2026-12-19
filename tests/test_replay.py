@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 
-from replay import EXPERIMENTS, KICKOFF, ROOT, git, present
+from replay import EXPERIMENTS, KICKOFF, ROOT, git, material, present
 
 
 class Replay(unittest.TestCase):
@@ -24,7 +24,8 @@ class Replay(unittest.TestCase):
         objects = git(place, "cat-file", "--batch-all-objects", "--batch-check")
         for name in ("reflection.py", "again.py", "record/03-kleist.md", "NOTES.md"):
             self.assertFalse((place / Path(name).name).exists())
-            self.assertNotIn(git(ROOT, "hash-object", name).strip(), objects)
+            raw = material(name) if name.endswith(".py") else (ROOT / name).read_bytes()
+            self.assertNotIn(git(ROOT, "hash-object", "--stdin", data=raw).strip(), objects)
         subprocess.run([sys.executable, "-B", "-m", "unittest"], cwd=place,
                        check=True, capture_output=True)
 
@@ -69,7 +70,8 @@ class Replay(unittest.TestCase):
                          git(ROOT, "show", "ec338cc:Robo-Ludens.md"))
         objects = git(place, "cat-file", "--batch-all-objects", "--batch-check")
         for name in ("receipt.py", "test_coin.py", "record/15-strip.md"):
-            self.assertNotIn(git(ROOT, "hash-object", name).strip(), objects)
+            raw = material(name) if name.endswith(".py") else (ROOT / name).read_bytes()
+            self.assertNotIn(git(ROOT, "hash-object", "--stdin", data=raw).strip(), objects)
         wager = subprocess.run([sys.executable, "-B", "coin.py", "THHT"], cwd=place,
                                check=True, capture_output=True)
         self.assertIn(b"I call T.", wager.stdout)

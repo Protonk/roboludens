@@ -46,7 +46,7 @@ Try a sentence of your own before you put much money on mine.
 ## Who's playing?
 
 On the page the Double starts at one end and the Gambler at the other. Each has
-the same little network in [again.py](again.py) and a private bit
+the same little network in [again.py](experiments/table/again.py) and a private bit
 initially set to −1. You can sit in the Double's chair yourself.
 
 ```sh
@@ -58,7 +58,7 @@ Return at the next prompt to play it. You can spend an eighth of a point
 to try a setting first. A dial reading below one pays a point. The
 Gambler here plays by a simpler rule called `echo`.
 
-The [dealer](table.py) keeps the deals. `table.view()` gives the next
+The [dealer](experiments/table/table.py) keeps the deals. `table.view()` gives the next
 player their own receipts, the public tape and the counts of their
 waits. With `table.events` you can read everybody's receipts.
 
@@ -79,8 +79,8 @@ waits. With `table.events` you can read everybody's receipts.
   look at `at`, `hands`, `bits` and `delay` on either copy. For the
   page, ask for `text()`.
 
-In [match.py](match.py) a player can look ahead for a reply in one
-turn. In [walk.py](walk.py) each place visited costs a beat. The same
+In [match.py](experiments/press/match.py) a player can look ahead for a reply in one
+turn. In [walk.py](experiments/press/walk.py) each place visited costs a beat. The same
 two signs that set the knobs at the table now tell us whether each
 piece is one word or several. The endings choose the machine. A player
 can ask to hear the French. The French under a word comes from its
