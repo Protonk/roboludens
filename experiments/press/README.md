@@ -49,5 +49,7 @@ Try *Louise est frappée par Jeanne.*
 The original press still plays by default. The `wrestler` takes every
 eligible exchange without consulting either network.
 
+[Operate the press](handle.md) with five instructions.
+
 [Instruments](../../instruments/README.md) · [The press](../../NOTES.md#the-press) ·
 [Other entrances](../../ONBOARDING.md)
