@@ -193,3 +193,66 @@ git -C ../reading switch work
 `reveal` adds tags and leaves the current branch, index and working
 files alone. Once revealed, later stages remain in that repository.
 A new directory gives a new starting point.
+
+## The catch
+
+Run `python3 catch.py` and open `catch.html`. The slider holds the first
+eleven moves. Playing for either side replaces the continuation from there.
+**Save a copy** keeps the page and its history together.
+
+The players use the sixteen possible replies from [again.py](again.py).
+A word gets one sign, a phrase the other. Matching last letters deal A.
+Asking holds the turn and brings the French cues into play. The cursors
+walk one or two places on a loop of the first 2,048 TABANRNG decisions.
+
+## The press
+
+Run `./press.py` to pull the next copy. The press uses uv, or you can
+run `python3 press.py` with ReportLab 4.4.9 installed. Only the PDF goes
+on the shelf in `output/pdf/`. Keep `.press/` with this checkout. It
+holds the positions and the original printings.
+
+To start from scratch, supply the French and English as UTF-8 text with
+a blank line between paragraphs. Pair the paragraphs in order.
+
+```sh
+./press.py start french.txt english.txt
+```
+
+To write back into a copy, export the text, edit the file it names, and
+resume under a new name. The first pull on the new branch prints the
+edit as supplied. The earlier game keeps its own time.
+
+```sh
+book="output/pdf/The World Where We Wrestle.pdf"
+./press.py edit "$book"
+./press.py resume "$book" "output/The World Where We Wrestle.txt" --game second
+./press.py pull --game second
+./press.py reprint "$book" copy.pdf
+```
+
+The clock in `press.py` counts one turn per ten seconds after the
+opening. The press catches up when asked. No process stays running.
+
+### Walking from an impression
+
+`walk` starts at the instant on the page, with the players' positions,
+memories and outstanding offers. Use a fresh game name for each branch.
+
+```sh
+book="output/pdf/The World Where We Wrestle.pdf"
+./press.py walk "$book" --game walk --beats 65536
+./press.py pull --game walk
+```
+
+To try a correction, use `edit` to prepare a manuscript. Run `walk` again
+from the same PDF with a different game name, the same number of beats
+and `--text path/to/manuscript.txt`. Both branches get the same sequence
+of steps. Pulling a copy from either branch leaves the other alone.
+
+One beat now buys one visit to a word. A two-word stride takes two beats.
+Each player can hold a piece for up to 256 visits of their own, giving
+it up early to answer the other player. Asking costs a beat per word of
+the two French cues. The players keep walking. The old endings choose
+the machine and the pieces in hand when the answer arrives supply the
+settings. Only a pair that still fits can trade places.

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World Where We Wrestle · Robo Ludens</title>
+<style>/*STYLE*/</style>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 32" width="45" height="30" fill="none" stroke-width="4" aria-hidden="true">
+      <path stroke="var(--red)" d="M32 21c-4 8-18 10-25 3S7 5 19 5c10 0 10 13 18 13"/>
+      <path stroke="var(--blue)" d="M16 11c4-8 18-10 25-3S41 27 29 27c-10 0-10-13-18-13"/>
+    </svg>Robo Ludens
+  </div>
+  <nav>
+    <button id="read">Read</button>
+    <button id="edit">Edit page</button>
+    <button id="save">Save a copy ↓</button>
+  </nav>
+</header>
+<main>
+  <article>
+    <p class="small">Roland Barthes &nbsp; / &nbsp; Fragments in translation</p>
+    <h1>The World Where We Wrestle</h1>
+    <div id="page"></div>
+    <footer><i>Le monde où l’on catche</i> · <a href="https://web-facstaff.sas.upenn.edu/~cavitch/pdf-library/Barthes_Mythologies.pdf#page=11" target="_blank" rel="noreferrer">French text ↗</a></footer>
+  </article>
+  <aside>
+    <div class="rail">
+      <button id="undo" aria-label="Back one move">←</button>
+      <input type="range" id="time" min="0" value="0" aria-label="Position in play">
+      <button id="redo" aria-label="Forward one move">→</button>
+      <span id="count" class="small"></span>
+    </div>
+    <section id="table" aria-live="polite">
+      <div class="end red"><div class="small" id="name0"></div><div id="word0"></div></div>
+      <div id="arrow" aria-hidden="true"></div>
+      <div class="end blue"><div class="small" id="name1"></div><div id="word1"></div></div>
+      <div id="note"></div>
+      <div id="source" hidden></div>
+    </section>
+    <div class="buttons">
+      <button id="step">Play a move &nbsp; →</button>
+      <button id="run">Run</button>
+    </div>
+    <div class="manual">
+      <p id="intervene"></p>
+      <div class="buttons">
+        <button data-move="offer">Offer</button>
+        <button data-move="take">Take</button>
+        <button data-move="ask">Ask</button>
+        <button data-move="pass">Pass</button>
+      </div>
+      <p class="hint">Choose an underlined phrase to put it in play.</p>
+    </div>
+  </aside>
+</main>
+<dialog id="paper" aria-labelledby="heading">
+  <form method="dialog"><h2 id="heading"></h2><button aria-label="Close">×</button></form>
+  <div id="write">
+    <p>French on one line, English on the next. Put [brackets] around each movable piece. Leave a blank line between passages. A star marks the margin.</p>
+    <textarea id="draft" rows="15" aria-label="The page, including movable pieces"></textarea>
+    <p id="error" role="alert"></p>
+    <button id="apply">Start from this page</button>
+  </div>
+  <div id="clean" hidden>
+    <div id="prose"></div>
+    <button id="print">Print</button>
+  </div>
+</dialog>
+<script id="position" type="application/json">null</script>
+<script>
+"use strict"
+const deal = /*DEAL*/
+/*PLAY*/
+/*DESK*/
+</script>
+</body>
+</html>

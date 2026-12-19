@@ -1,0 +1,78 @@
+:root {
+  --ink:#252720; --paper:#faf8f1; --hair:#d5d0c3; --dim:#67665d;
+  --red:#ae391d; --blue:#245775;
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  color:var(--ink); background:var(--paper)
+}
+* {box-sizing:border-box}
+body {max-width:1220px;padding:0 5%;margin:auto}
+header,nav,.brand,.buttons,.rail,form {display:flex;align-items:center;gap:8px}
+header,form {justify-content:space-between}
+header {padding:20px 0;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.brand {font:bold 20px Georgia,serif;letter-spacing:-.7px}
+button {font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--hair);
+  border-radius:5px;padding:8px 13px;cursor:pointer;transition:background .15s}
+button:disabled {cursor:default;opacity:.4}
+button:hover:enabled {background:#ebe7db}
+button:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+#read,#edit,.rail button,form button {border-color:transparent}
+#save {border-color:var(--ink)}
+main {display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,33%);gap:7%;margin:44px 0}
+article,aside {min-width:0;overflow-wrap:anywhere}
+p,h1,h2 {margin:0}
+.small {font:600 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--dim)}
+h1,h2 {font:normal clamp(34px,3.6vw,50px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:12px 0 32px}
+.line {font:normal clamp(20px,1.65vw,25px)/1.55 Georgia,serif;margin-bottom:22px}
+.french {font:italic 16px/1.35 Georgia,serif;color:var(--dim);margin-bottom:5px}
+.chip {font:inherit;padding:0;border:none;border-radius:2px;text-align:left;display:inline;
+  text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#b4ae9f;text-underline-offset:4px}
+.red {--color:var(--red);--tint:#f4dfd3}
+.blue {--color:var(--blue);--tint:#dae8ee}
+.chip.red,.chip.blue {color:var(--color);background:var(--tint);box-shadow:0 0 0 2px var(--tint);text-decoration-color:currentColor}
+.loose {border-top:1px solid var(--hair);padding-top:16px;font-style:italic}
+.loose .small {margin-bottom:5px}
+footer {font-size:13px;color:var(--dim)}
+a {color:inherit;text-underline-offset:3px}
+aside {position:sticky;align-self:start;top:24px;border-block:1px solid var(--ink);padding:10px 0 18px}
+.rail {margin-bottom:14px;gap:4px}
+.rail button,form button {font-size:21px;padding:3px 8px}
+.rail input {flex:1;min-width:0;width:0;accent-color:var(--ink);cursor:pointer}
+#count {min-width:72px;text-align:right}
+.end {padding:15px 18px;background:var(--tint);color:var(--color);font:normal 26px/1.25 Georgia,serif}
+.end .small {color:inherit;margin-bottom:5px}
+#arrow {height:25px;text-align:center;font:20px/25px Georgia,serif}
+#note {font:italic 18px/1.4 Georgia,serif;margin:20px 0 12px;min-height:2.8em}
+#source {margin:0 0 14px;padding-left:12px;border-left:2px solid var(--ink);font:16px/1.5 Georgia,serif}
+.buttons button {flex:1;padding:10px 5px}
+#step,#apply {flex:3;background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+#step:hover,#apply:hover {background:#45463d}
+.manual {margin-top:20px;border-top:1px solid var(--hair);padding-top:16px;font-size:14px}
+.manual .buttons {margin:9px 0}
+.hint,#write p {color:var(--dim);font-size:13px}
+dialog {border:none;background:var(--paper);color:var(--ink);max-width:min(92%,710px);width:100%;padding:26px}
+dialog::backdrop {background:#18191488}
+h2 {font-size:28px;margin:0}
+form {margin-bottom:20px}
+#draft {resize:vertical;font:18px/1.5 Georgia,serif;width:100%;padding:12px;margin:15px 0 8px;
+  border:1px solid var(--hair);background:#fffefa;color:var(--ink)}
+#write #error {color:var(--red);margin-bottom:8px}
+#prose {font:21px/1.5 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}
+@media(max-width:800px){
+  main {grid-template-columns:1fr;margin:22px 0;gap:22px}
+  aside {position:static;grid-row:1}
+  #table {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center}
+  #arrow {transform:rotate(-90deg);height:24px}
+  .end {font-size:20px;padding:12px;align-self:stretch}
+  #note,#source {grid-column:1/4;min-height:0;margin:10px 0}
+  .rail,.manual {margin:5px 0}
+  .manual {border:none;padding-top:8px}
+  header {padding:12px 0}
+  h1 {margin-bottom:18px}
+  nav {gap:1px}
+  nav button {padding:8px}
+}
+@media print{
+  body>header,main,dialog button {display:none}
+  dialog[open] {max-width:none;max-height:none;position:static;padding:0}
+  dialog::backdrop {background:none}
+}
