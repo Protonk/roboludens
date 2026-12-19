@@ -86,3 +86,15 @@ Fable asked whether the wrestler had been caught on an odd exchange.
 On the opening page both the wrestler and the original press had restored
 the starting page after 4,882 exchanges at beat 65,533. One beat later
 both accused Louise.
+
+## Three reading copies
+
+With ReportLab installed and the paired manuscripts in `.press/en.txt` and
+`.press/fr.txt`, run `python3 -m experiments.press.edition Readings`.
+Use a fresh directory name for another set.
+
+The covers go in `output/pdf/Readings/`. The private record, including
+the other controls and two runs with the French withheld, stays in
+`.press/sets/Readings/`. The deal is fixed by the two manuscript lengths
+and the TABANRNG strip before play. Anyone with the sources can repeat it.
+Both directories stay out of Git.
