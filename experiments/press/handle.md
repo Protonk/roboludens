@@ -53,3 +53,36 @@ Three complete impressions go to the reader under separate covers. Use
 the copyist, the new press on its mechanical score and the new press on
 Luna’s score. Keep every result, even if two coincide. Keep the order of
 the covers with the manuscripts.
+
+## A visitor turned the page around
+
+Fable received the opening pair and five anonymous rows of results in a
+separate Berman checkout. The press and the scores were already fixed.
+Fable proposed reversing the English page and trying passives and clefts.
+After hearing the results, Fable put the victim first in English and held
+French name order fixed while changing who struck whom.
+
+```sh
+python3 -m experiments.press.comparison
+```
+
+Each letter names the aggressor on one complete page. J means Jeanne
+and L means Louise. A question mark would mean the page failed to assign
+both roles unambiguously.
+
+| Pair | Correct | Copyist | Wrestler | Original | Mechanical | Luna |
+| --- | --- | --- | --- | --- | --- | --- |
+| Opening | JL | JJ | LL | LL | JL | JL |
+| Passive | LJ | LL | JJ | JJ | JL | JL |
+| Cleft | JL | LL | JJ | JJ | LJ | LJ |
+| Victim first | JL | JJ | LL | LL | LL | LL |
+
+All the new press’s answers here can be explained by putting the names
+on the page in French order. The stop changed the number of exchanges on
+the original press, but none of these final accusations. The eight
+accounts reuse two names and the same two English sentences.
+
+Fable asked whether the wrestler had been caught on an odd exchange.
+On the opening page both the wrestler and the original press had restored
+the starting page after 4,882 exchanges at beat 65,533. One beat later
+both accused Louise.
