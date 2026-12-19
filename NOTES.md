@@ -1,0 +1,155 @@
+# Notes on the two-knob table
+
+The table uses Python 3.9 or later and the standard library.
+
+```sh
+python3 first.py play
+```
+
+Turn both knobs to +½ or −½. A reading below 1 earns a point. Write
+`+- 9/16` to set the first knob positive, the second negative, and predict
+9/16. The other possible readings are 1 and 25/16.
+
+Put down what you'd play if the dealer refused you a trial. Press Return
+to play it, or spend ⅛ to try a setting and predict its reading. You can
+leave either knob at zero on a trial. The dealer resets both knobs, the
+Gambler waits, and you make a fresh commitment on the same machine.
+
+The twelve hands start over each run. The Gambler follows one fixed rule.
+It bets on getting the machine you just played. Both players' receipts
+stay in memory for the session.
+
+## Run the first hand three ways
+
+```sh
+python3 first.py
+python3 -m unittest -v
+```
+
+The dealer reads one line of [opening.txt](opening.txt) per hand. These
+are the first twelve pairs from `appointments(answers())` in Underhand's
+[TABANRNG](https://github.com/Protonk/underhand/tree/main/clients/tabanrng).
+Column one gives the date. Column two
+selects A on zero and B on one. The check in [test_table.py](test_table.py)
+reconstructs the pairs by multiplying from one through tick 200.
+
+The players never receive the dates. The waiting player sees how long the
+last hand took when it closes. The default clock counts a commitment as
+one hand. A second clock adds one beat for a trial. Neither advances the
+dealer during a trial.
+
+Each event keeps the player's view before acting and the private receipt
+that followed. The public tape keeps only the name, ordered settings and
+dial reading of each commitment. In [table.py](table.py), `alternate`
+chooses who acts next. The clock measures the wait separately.
+
+This replay stops at the first choice that needs to be made again.
+
+```python
+from first import openings, echo
+from table import beats
+
+direct, both, one = openings()
+played = both.play("Gambler", echo(both.view()))
+again = played.replay(clock=beats)
+print(both.view())
+print(again.view())
+```
+
+The Gambler originally saw a wait of one. Now it sees two. Replay stops
+before reusing its bet, even though the rule we wrote for it ignores time.
+
+## Which end of the tape?
+
+```sh
+python3 reflection.py
+python3 reflection.py --swap --read chair
+python3 reflection.py --swap --read player
+```
+
+The Double starts on the left. The left chair opens with `++`. Both
+players then use [the original echo rule](first.py#L45) on the last line
+they encounter. They keep the first sign and flip the second if the dial
+was high. They always predict 9/16. Neither probes or learns in this run.
+
+Lay the completed lines down from left to right, oldest first. Where
+does each player begin reading?
+
+| `--read` | Double | Gambler |
+|---|---|---|
+| `chair` | At the occupied end | At the occupied end |
+| `player` | Always on the left | Always on the right |
+| `common` | Always on the left | Always on the left |
+
+Use `--swap` to exchange the occupants before play. Use `--reverse` to
+turn the strip end for end before each reading. Use `--knobs` to exchange
+the two knob positions for both players on input and output. Combine these
+freely. Every run uses the same twelve deals in the same order. Use
+`--trace` alone to see the original seating.
+
+The [comparison](reflection.py) aligns runs by hand. The dealer records
+names and physical moves. Each player sees authors as *me* and *other*,
+the tape in reading order, waits and private receipts in time order, and
+all settings in local knob order. The dealer records which line supplied
+the bet separately. The players never see its number.
+
+### Leave the second line in
+
+After exchanging the players, try each reading with and without
+`--flip-second`. This makes the Double actually play `-+` instead of
+`+-` on hand two. All subsequent bets are made afresh.
+
+| Reading | Later moves that change |
+|---|---|
+| Chair | Hand 3 |
+| Player | None |
+| Common | Every hand from 3 through 12 |
+
+Both signs changed together, so their product stayed the same. Echo
+copies the first sign of the line it reads and bases the second on the
+same dial reading in both runs. Thus a changed pair of signs travels
+whenever that line is used. Every payoff stays the same.
+
+On hand four under the chair rule, the Double reads down to line one.
+The difference is still there on lines two and three.
+
+## One bit each
+
+`python3 again.py` runs a pair of games. The Double opens with `++`.
+Thereafter either player can end the game by declining a hand. Each sees
+only the latest line and has one private bit, initially −1. There are no
+probes in this experiment.
+
+Both players use the same three threshold neurons. Let *h* be the bit,
+*a* the first sign on the incoming line, and *d* equal +1 for 25/16
+or −1 for 9/16. The sign of each sum is the output.
+
+| Neuron | Sum | Positive output |
+|---|---|---|
+| Memory | h − a + d | Store +1 as the new bit *u* |
+| Decision | 1 − u + d | Play another hand |
+| First knob | −u − a − d | Turn to +½ |
+
+The second knob completes a bet on the previous machine. Each bet
+predicts 9/16. A refusal leaves the next deal unplayed.
+
+I chose these weights after looking at the twelve deals. I searched
+rules with a signed memory input and two more signed inputs drawn from
+the knobs, the dial and a constant. This is a constructed example.
+The weights stay fixed throughout play.
+
+In the second game the dealer intervenes once, reversing both signs of
+the Gambler's bet on hand two before the dial is read. The record
+keeps the proposed and actual bets separately. Hands three through
+eight look alike in both games. The Double carries a different bit in
+each.
+
+On hand eight the Gambler plays `++`. The Double's bit becomes −1 in
+both games. In the first game alone, either of two changes
+makes the Double stop before hand nine.
+
+* Hold the Double's old bit through that update.
+* Let the Gambler play `--` on hand eight. The dial still reads 9/16.
+
+The original second line survives in each book. The network has no
+way to consult it again.
