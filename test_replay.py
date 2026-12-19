@@ -62,6 +62,22 @@ class Replay(unittest.TestCase):
         self.assertTrue((place / "reflection.py").exists())
         self.assertFalse((place / "again.py").exists())
 
+    def test_wager_before_the_strip(self):
+        place = self.place
+        present(place, 14, new=True)
+        self.assertEqual((place / "13-invitation.md").read_bytes(),
+                         git(ROOT, "show", "ec338cc:Robo-Ludens.md"))
+        objects = git(place, "cat-file", "--batch-all-objects", "--batch-check")
+        for name in ("receipt.py", "test_coin.py", "record/15-strip.md"):
+            self.assertNotIn(git(ROOT, "hash-object", name).strip(), objects)
+        wager = subprocess.run([sys.executable, "-B", "coin.py", "THHT"], cwd=place,
+                               check=True, capture_output=True)
+        self.assertIn(b"I call T.", wager.stdout)
+        present(place, 15)
+        git(place, "switch", "-c", "turn", "record/15")
+        subprocess.run([sys.executable, "-B", "-m", "unittest"], cwd=place,
+                       check=True, capture_output=True)
+
     def test_never_overwrite_or_pretend_to_unreveal(self):
         place = self.place
         present(place, 3, new=True)

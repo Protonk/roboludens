@@ -8,9 +8,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parent
 KICKOFF = "71235a0deb9c6e922a9f94cf8b69740c1aa5ffc5"
 EXPERIMENTS = "a8b359ecaf4cb5811b18a7b299181b333c8f39e9"
+LATER = {
+    "13-invitation.md": "ec338ccdd8203db8acd521c40977673b64c7b8ce:Robo-Ludens.md",
+    "coin.py": "82ba701e9a396430230690235bc3557afbd27146:coin.py",
+    "receipt.py": "8637d33183f88b7b9bd4f91d9a1c8d44ca983cf1",
+    "test_coin.py": "1d4483caa140d0ff2295ebaa9bca98dd512d516a",
+}
 
 # Each step adds files. The numbers describe the presentation order, not
-# twelve separate commits in the original project.
+# separate commits in the original project.
 STEPS = (
     ("Robo-Ludens.md",),
     ("table.py", "first.py", "test_table.py", "opening.txt", ".gitignore"),
@@ -24,6 +30,9 @@ STEPS = (
     ("10-mauss.md",),
     ("11-reading.md",),
     ("12-bogoras.md",),
+    ("13-invitation.md",),
+    ("coin.py",),
+    ("receipt.py", "test_coin.py", "15-strip.md"),
 )
 
 
@@ -37,6 +46,8 @@ def git(directory, *args, data=b""):
 def material(name):
     if name == "Robo-Ludens.md":
         return git(ROOT, "cat-file", "blob", KICKOFF)
+    if name in LATER:
+        return git(ROOT, "cat-file", "blob", LATER[name])
     if name.endswith(".md"):
         return (ROOT / "record" / name).read_bytes()
     return git(ROOT, "cat-file", "blob", f"{EXPERIMENTS}:{name}")
