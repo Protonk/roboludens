@@ -1,6 +1,9 @@
 # Notes on the two-knob table
 
 The table uses Python 3.9 or later and the standard library.
+The [experiments](experiments/README.md) have individual entrances. You can
+[receive a position](positions/README.md) and [watch it](instruments/README.md) without
+setting up the printing press.
 
 ```sh
 python3 first.py play
@@ -231,8 +234,8 @@ book="output/pdf/The World Where We Wrestle.pdf"
 ./press.py reprint "$book" copy.pdf
 ```
 
-The clock in `press.py` counts one turn per ten seconds after the
-opening. The press catches up when asked. No process stays running.
+After the opening, the press allows ten seconds per match turn or
+walking beat. The press catches up when asked. No process stays running.
 
 ### Walking from an impression
 
@@ -270,6 +273,12 @@ An original match advances by `play_turns(n)`. A walk advances by
 `play_beats(n)`. Both still accept `play(n)`. A beat visits one place.
 H gives a player one beat, T gives them two consecutive beats. Then the
 other player takes over.
+
+The Double and the Gambler share the network in [again.py](experiments/table/again.py).
+At the press the signs distinguish a single word from a longer piece.
+Matching last letters select A. The French cues come from dividing each
+French paragraph across the English word positions. They travel with
+the pieces.
 
 The press remembers the clock with each impression. Older walks retain
 `circuit`. Use `--clock intercalary` or `--clock circuit` with

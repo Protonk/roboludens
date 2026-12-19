@@ -2,7 +2,7 @@
 
 These commands run from the repository root with Python 3.9 or later.
 With no instruments selected you get the English page. For starting,
-editing, sending and withholding parts of a game, see [Deliveries](../positions/).
+editing, sending and withholding parts of a game, see [Deliveries](../positions/README.md).
 
 ```sh
 python3 -m instruments positions/key.json --watch
