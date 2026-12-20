@@ -98,3 +98,5 @@ the other controls and two runs with the French withheld, stays in
 `.press/sets/Readings/`. The deal is fixed by the two manuscript lengths
 and the TABANRNG strip before play. Anyone with the sources can repeat it.
 Both directories stay out of Git.
+
+[Examine the three copies and play with their strips](sitting.md).
