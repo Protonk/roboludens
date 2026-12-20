@@ -1,10 +1,12 @@
 from collections import Counter
+from itertools import permutations
 import json
 import unittest
 from unittest.mock import patch
 
 from experiments.press.match import WORD
 from experiments.press.strips import Game, inventory
+from instruments.joins import can_finish, first_break
 
 STRIPS = ["Begin ", "a b ", "a c ", "a d ", "a end."]
 ORDERS = [[0, 1, 2, 3, 4], [0, 2, 3, 1, 4], [0, 3, 1, 2, 4]]
@@ -61,3 +63,19 @@ class Strips(unittest.TestCase):
             inventory(STRIPS, [ORDERS[0]]*2+[[1, 0, 2, 3, 4]])
         with self.assertRaises(ValueError):
             Game(STRIPS, inventory(STRIPS, ORDERS)[1:])
+
+    def test_connectivity_matches_every_possible_finish(self):
+        for s in (STRIPS, ["Start ", "b ", "b ", "a ", "a ", "a ", "end."]):
+            order = list(range(len(s)))
+            joins = inventory(s, [order]*3)
+            game = Game(s, joins)
+            first = None
+            while game.status == "playing":
+                game.step()
+                possible = any(inventory(s, [game.hands[0]+list(p)+game.hands[1][::-1]]*3)
+                               == joins for p in permutations(game.loose))
+                self.assertEqual(can_finish(game), possible)
+                if not possible and first is None:
+                    first = len(game.history)
+            cut = dict(strips=s, joins=joins)
+            self.assertEqual(first_break(cut, game.history), first)

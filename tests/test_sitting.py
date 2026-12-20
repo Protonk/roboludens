@@ -1,5 +1,6 @@
 from contextlib import redirect_stdout
 from io import StringIO
+from importlib.util import find_spec
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,7 @@ import unittest
 
 from experiments.press.__main__ import load_game, main, play, returned
 from experiments.press.edition import examination, table
+from experiments.press.strips import inventory
 from tests.test_assault import ACCOUNTS, PAGE, OTHER
 
 
@@ -77,3 +79,27 @@ class Sitting(unittest.TestCase):
             play(self.home, "Old")
         with self.assertRaises(ValueError):
             table(self.home, "../Old")
+
+    @unittest.skipUnless(find_spec("reportlab") and find_spec("pypdf"), "Needs PDF tools")
+    def test_unfinished_proof_cannot_be_returned(self):
+        from pypdf import PdfReader
+        vault = self.source/"sets"/"Loose"
+        vault.mkdir(parents=True)
+        strips = ["Start ", "b ", "b ", "a ", "a ", "a ", "end."]
+        orders = [list(range(len(strips)))]*3
+        cut = dict(strips=strips, orders=orders, joins=inventory(strips, orders),
+                   lower=1, median=7, bits32=None)
+        folder = table(self.home, "Loose")
+        folder.mkdir(parents=True)
+        (folder/"cut.json").write_text(json.dumps(cut))
+        for role in "xyz":
+            (vault/(role+".txt")).write_text("".join(strips))
+        (vault/"deal.json").write_text(json.dumps({"covers": dict(I="x", II="y", III="z")}))
+        self.assertIn("stuck", self.run_press("deal", "Loose"))
+        self.assertIn("First impossible remainder", self.run_press("examine", "Loose"))
+        with self.assertRaises(ValueError):
+            returned(self.home, "Loose")
+        path = self.run_press("read", "Loose", "--proof")
+        pages = PdfReader(path).pages
+        self.assertEqual(len(pages), 3)
+        self.assertEqual(pages[1].extract_text().split(), ["a", "b", "2"])

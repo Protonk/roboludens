@@ -83,7 +83,7 @@ def opening(page):
     page.drawRightString(WIDTH-MARGIN, HEIGHT-187, "Baudelaire")
 
 
-def book(english):
+def document(english):
     register()
     if set(english) - set(map(chr, pdfmetrics.getFont(ROMAN).face.charWidths)) - {"\n"}:
         raise ValueError("The typeface lacks a character in the manuscript.")
@@ -95,7 +95,10 @@ def book(english):
     page.setCreator("")
     page.setProducer("")
     opening(page)
-    y = HEIGHT-222
+    return output, page
+
+
+def body(page, english, y):
     for index, paragraph in enumerate(english.split("\n\n")):
         para = list(lines(paragraph, INDENT if index else 0))
         while para:
@@ -114,6 +117,49 @@ def book(english):
                 folio(page)
                 y = HEIGHT-57
     folio(page)
+
+
+def book(english):
+    output, page = document(english)
+    body(page, english, HEIGHT-222)
+    page.save()
+    return output.getvalue()
+
+
+def proof(left, loose, right):
+    """Leave a physical break between the two runs of type."""
+    output, page = document(left + "".join(loose) + right)
+    body(page, left.strip(), HEIGHT-222)
+    for start in range(0, len(loose), 3):
+        slips = loose[start:start+3]
+        rows = [list(lines(text.strip(), 0)) for text in slips]
+        if any(len(row) > 6 or "\n" in text.strip() for row, text in zip(rows, slips)):
+            for text in slips:
+                body(page, text.strip(), HEIGHT-57)
+            continue
+        for i, row in enumerate(rows):
+            center = HEIGHT/2 + (len(rows)-1-2*i)*82
+            y = center + (len(row)-1)*LEADING/2 - 4
+            page.setFont(ROMAN, SIZE)
+            for _, line, extra in row:
+                width = pdfmetrics.stringWidth(line, ROMAN, SIZE)
+                if width <= MEASURE:
+                    page.drawCentredString(WIDTH/2, y, line)
+                else:
+                    page.drawString(MARGIN, y, line, wordSpace=extra)
+                y -= LEADING
+            page.saveState()
+            page.setStrokeGray(0.48)
+            page.setLineWidth(0.4)
+            for x, dx in ((MARGIN, -1), (WIDTH-MARGIN, 1)):
+                for dy in (-1, 1):
+                    y = center + dy*(len(row)*LEADING/2+14)
+                    page.line(x+dx*3, y, x+dx*11, y)
+                    page.line(x, y+dy*3, x, y+dy*11)
+            page.restoreState()
+        folio(page)
+    if right:
+        body(page, right.strip(), HEIGHT-57)
     page.save()
     return output.getvalue()
 

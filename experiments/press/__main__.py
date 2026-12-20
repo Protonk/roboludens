@@ -6,6 +6,7 @@ from pathlib import Path
 from experiments.press.edition import COVERS, check_label, edition, examination, table
 from experiments.press.press import read, write_new
 from experiments.press.strips import Game
+from instruments.joins import first_break
 
 
 def describe(cut):
@@ -67,6 +68,20 @@ def reading(home, label, fourth, compositor):
     return "\n".join(map(str, copies))
 
 
+def unfinished(home, label):
+    cut, game, _, _ = load_game(home, label)
+    if game.status != "stuck":
+        raise ValueError("A loose proof needs a stranded game.")
+    path = home / "output" / "pdf" / "Unfinished" / (label + ".pdf")
+    if not path.exists():
+        from experiments.press.typeset import proof
+        strips = cut["strips"]
+        left = "".join(strips[i] for i in game.hands[0])
+        right = "".join(strips[i] for i in reversed(game.hands[1]))
+        write_new(path, proof(left, [strips[i] for i in game.loose], right))
+    return str(path)
+
+
 def typeset(english):
     from experiments.press.typeset import book
     return book(english)
@@ -85,16 +100,22 @@ def main(argv=None, *, home=None, compositor=typeset):
             sub.add_argument("--score", type=Path, help="visitor's score, fixed before play")
             sub.add_argument("--seats", nargs=3, help="three different seats for this sitting")
         if name == "read":
-            sub.add_argument("--fourth", action="store_true", help="print the completed reconstruction")
+            choice = sub.add_mutually_exclusive_group()
+            choice.add_argument("--fourth", action="store_true", help="print the completed reconstruction")
+            choice.add_argument("--proof", action="store_true", help="print a stranded game with loose strips")
         if name == "deal":
             sub.add_argument("--beats", type=int, help="interrupt after this many more placements")
     args = parser.parse_args(argv)
     try:
         label = args.label
         if args.action == "read":
-            print(reading(home, label, args.fourth, compositor))
+            print(unfinished(home, label) if args.proof else reading(home, label, args.fourth, compositor))
         elif args.action == "examine":
-            print(describe(examination(home, label)))
+            cut, game, _, _ = load_game(home, label)
+            print(describe(cut))
+            if game.status == "stuck":
+                lost = first_break(cut, game.history)
+                print(f"First impossible remainder   {lost}\nLast placement   {len(game.history)}")
         elif args.action == "deal":
             print(play(home, label, args.beats))
         else:
