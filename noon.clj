@@ -1,16 +1,19 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
-            [ludens.play :refer [at at-dates comparison controlled hearing pages play trial]]
+            [ludens.play :refer [at at-dates comparison controlled hearing latency
+                                pages play then trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
             [ludens.save :refer [open-game save!]]))
 
 ;; These two readers met at “combat” in a longer game.
-(def start
+(defn at-noon [options]
   (position "combat savoir."
             ["at noon." "at noon." "at noon."]
-            {:players [(reader 115 -1) (reader 251 1)]
+            {:players [(reader 115 -1 options) (reader 251 1 options)]
              :next    [[0 1]]}))
+
+(def start (at-noon {}))
 
 (def split {:phase :split :echo true})
 (def gang  {:phase :gang :order :walk})
@@ -36,13 +39,15 @@
   (prn :bigrams (readings 2 rows)))
 
 ;; Nobody takes an order at twelve.
-(defn through-25 [forget?]
-  (trial start openings
-         (for [stage (range 2 26)]
-           (cond
-             (odd? stage) split
-             (= stage 12) {:phase :gang :forget forget?}
-             :else gang))))
+(defn through-25
+  ([forget?] (through-25 start forget?))
+  ([table forget?]
+   (trial table openings
+          (for [stage (range 2 26)]
+            (cond
+              (odd? stage) split
+              (= stage 12) {:phase :gang :forget forget?}
+              :else gang)))))
 
 (def forgotten (controlled (through-25 true)))
 (def kept      (controlled (through-25 false)))
@@ -69,6 +74,12 @@
     (prn :bigrams (readings 2 rows))))
 
 (comment
+  (def phrase (-> (play start) (then split) (then gang)))
+  (view phrase 0 0)
+  (latency (variants (second (through-25 true)) 11
+                     [{:phase :gang :forget true} {:phase :gang :forget false}]))
+  (def counted (through-25 (at-noon {:twice :feedback}) false))
+  (mapv #(:offer (view % 24 0)) counted)
   (mapv #(get-in % [:log 24 :events 0 :proposal :forecast]) (through-25 false))
   (readings 1 stage-2)
   (readings 32 stage-6)

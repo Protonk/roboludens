@@ -6,11 +6,14 @@ Someone may have left you a move. If so, start there.
 
 Open [noon.clj](noon.clj) and run `./play` from the root with the Clojure CLI.
 `./play repl` leaves the same game open. The forms at the foot of the file
-can turn the table, read three dates or save a position.
+play one move, change a return or save a position.
 
-For the language journeys, run `./play examples/watch.clj`.
-The [watch](examples/watch.clj) comes with eight supplied replies.
-`./play test` checks both games.
+`./play examples/catch.clj` puts [a longer sentence](examples/catch.clj) on the table.
+`./play examples/twice.clj` [counts one input twice](examples/twice.clj).
+`./play examples/arrivals.clj` seats the readers from [the watch](examples/watch.clj)
+with different memories. Append three saved journey paths to use your own.
+
+[The neurons](src/ludens/neurons.clj) · [One vote at a time](test/ludens/neurons_test.clj) · `./play test`
 
 ## Earlier openings
 

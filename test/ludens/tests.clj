@@ -5,6 +5,7 @@
             [ludens.detector :as detector]
             [ludens.game :as game]
             [ludens.journey :as journey]
+            [ludens.neurons-test]
             [ludens.play :as play]
             [ludens.position :as position]
             [ludens.reader :as reader]
@@ -13,9 +14,10 @@
   (:import [clojure.lang ExceptionInfo]
            [java.nio.file Files FileAlreadyExistsException]))
 
-;; Exercise the two files a visitor gets, with no private manuscripts.
+;; Exercise the public examples without any private manuscripts.
 (binding [*out* (java.io.StringWriter.)]
   (load-file "noon.clj")
+  (load-file "examples/catch.clj")
   (load-file "examples/watch.clj"))
 
 (deftest the-strip
@@ -89,6 +91,23 @@
     (is (not= (get-in ordinary [:end :clock :players])
               (get-in first-game [:end :clock :players])))))
 
+(deftest watching-the-reply
+  (let [seen (mapv #(play/view % 0 0) noon/games)
+        answer (fn [v] (first (filter #(contains? % :reply) (:arrivals v))))]
+    (is (= [1 -1 1] (mapv (comp :feedback answer) seen)))
+    (is (= [1 -1 1] (mapv (comp :slow answer) seen)))
+    (is (= [1 2 6] ((juxt :positions-differ :pages-differ :pages-reunite)
+                     (play/latency noon/games))))
+    (is (= [1 0] (:exchanges-differ (play/latency noon/games))))))
+
+(deftest a-strip-inside-a-sentence
+  (let [width (get-in ring/opening [:log 0 :events 0 :move :width])
+        words #(mapcat (partial text/cut text/words) (position/manuscripts %))
+        histories (play/replay ring/game)]
+    (is (every? #(< 0 width (count (text/cut text/words %))) (position/manuscripts ring/start)))
+    (is (apply = (map (comp frequencies words) histories)))
+    (is (= (play/at histories 2) (:end ring/opening)))))
+
 (deftest at-twelve
   (let [forget (noon/through-25 true)
         keep-it (noon/through-25 false)
@@ -109,9 +128,34 @@
       (is (= (< stage 15) (= a b))))
     (is (= [-1 -1 -1] (mapv #(get-in % [:log 14 :events 0 :proposal :forecast]) keep-it)))
     (is (= [0 1 0] (mapv #(get-in % [:log 24 :events 0 :proposal :forecast]) keep-it)))
+    (let [branches (play/variants (second forget) 11
+                                  [{:phase :gang :forget true} {:phase :gang :forget false}])
+          times (play/latency branches)]
+      (is (= [(second forget) (second keep-it)] branches))
+      (is (= [12 15] ((juxt :positions-differ :pages-differ) times)))
+      (is (= [14 0] (:offers-differ times)))
+      (is (= [false true] (mapv #(get-in (apply play/view % (:offers-differ times))
+                                         [:offer :changed]) branches))))
     (is (apply = (map :end forget)))
     (let [a "at noon." b "noon at."]
       (is (= [[a b b] [b b a] [a b b]] (play/pages noon/kept 25))))))
+
+(deftest count-one-input-twice
+  (let [tables (mapv noon/at-noon [{} {:twice :bias} {:twice :feedback}])
+        kept (mapv #(noon/through-25 % false) tables)
+        forgot (mapv #(noon/through-25 % true) tables)
+        forecasts (fn [row] (mapv #(get-in % [:log 24 :events 0 :proposal :forecast]) row))
+        pages (fn [row] (mapv #(position/manuscripts (:end %)) row))]
+    (is (= [[0 1 0] [-1 1 -1] [1 1 1]] (mapv forecasts kept)))
+    (is (= (repeat 3 [0 0 0]) (mapv forecasts forgot)))
+    (is (apply = (map pages forgot)))
+    (is (= (pages (kept 0)) (pages (kept 1))))
+    (is (= 2 (count (distinct (pages (kept 0))))))
+    (is (= [1 1 2 2] (noon/distinct-at (play/controlled (kept 2)) 25)))
+    (let [games (mapv first kept)
+          times (play/latency games)]
+      (is (= [24 0] (:offers-differ times)))
+      (is (= 25 (:pages-differ times))))))
 
 (deftest turning-a-strip
   (let [pages ["In the battle." "We play again." "I saw the clock."]
@@ -165,6 +209,32 @@
   (is (thrown? ExceptionInfo
                (journey/journey "Une page." {:route [:fr :it :en] :early false} watch/translate))))
 
+(deftest the-same-books-and-a-new-clock
+  (let [{:keys [whole without-fit fresh] :as rows} (journey/seatings watch/journeys)
+        positions (mapcat identity (vals rows))
+        players #(get-in % [:clock :players])]
+    (is (= 9 (count positions)))
+    (is (= (repeat 3 watch/start) fresh))
+    (is (apply = (map #(dissoc % :clock :kept) positions)))
+    (is (apply = (map #(dissoc (:clock %) :players) positions)))
+    (is (= (mapv #(-> % :log peek :position :players) watch/journeys) (mapv players whole)))
+    (is (= (mapv #(mapv reader/without-fit (players %)) whole) (mapv players without-fit)))
+    (is (= (whole 0) (whole 2)))
+    (is (not= (whole 0) (whole 1)))
+    (is (thrown? ExceptionInfo
+                 (journey/seatings (assoc-in watch/journeys [0 :log 0 :position :players 0 :slow] 0))))
+    (let [moves (take 4 (cycle [noon/split noon/gang]))
+          games (mapv #(play/play % moves) whole)]
+      (is (= 4 (:pages-differ (play/latency games))))
+      (is (every? position/check (mapcat play/replay games))))))
+
+(deftest the-translator-repeats-the-departure
+  (let [trips (mapv #(journey/journey watch/french % journey/identity-translation) journey/routes)
+        steps #(get-in % [:log 0 :steps])]
+    (is (every? #(= (:departure %) (:translated %)) (mapcat steps trips)))
+    (is (apply = (map #(mapv (fn [leg] (dissoc leg :src :dst)) (steps %)) (take 2 trips))))
+    (is (apply = (:whole (journey/seatings trips))))))
+
 (deftest handing-over
   (let [path (Files/createTempDirectory "ludens" (make-array java.nio.file.attribute.FileAttribute 0))
         file (.toFile (.resolve path "handover.edn"))]
@@ -189,5 +259,5 @@
         (Files/deleteIfExists path)))))
 
 (defn -main [& _]
-  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test)]
+  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test 'ludens.neurons-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

@@ -32,3 +32,5 @@
 (comment
   (map :departure (get-in (journeys 0) [:log 0 :steps]))
   (bits 2 (manuscripts start)))
+
+journeys
