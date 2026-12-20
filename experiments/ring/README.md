@@ -99,3 +99,5 @@ the requested interval. Reapply them when continuing a saved position.
 `--watch` sends counts to standard error. Compare `right` with
 `always_yes` on the same `scored` offers. Stands and abstentions are
 outside this comparison. The forecast helps decide which offers occur.
+
+[Two letters](letters.md) can also travel between languages in a player's hand.

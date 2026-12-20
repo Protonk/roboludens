@@ -26,8 +26,14 @@ def sitting(home, label, game, beats, compositor):
         reports[name] = run(copy, beats, **rules)
         texts[name] = copy.page.paper()[0]
         records[name] = copy.record()
+    records["deal"] = dict(reports=reports)
+    return shelve(vault, shelf, covers, records, texts, compositor)
+
+
+def shelve(vault, shelf, covers, records, texts, compositor):
+    """Keep the three positions privately. Only the manuscripts reach the printer."""
     tapes = [tuple(WORD.findall(t)) for t in texts.values()]
-    records["deal"] = dict(covers=covers, reports=reports, bits32=information(tapes))
+    records["deal"].update(covers=covers, bits32=information(tapes))
     copies = {shelf/(cover+".pdf"): compositor(texts[name]) for cover, name in covers.items()}
 
     # Each directory belongs to this sitting. A failed print can be tried again.

@@ -57,13 +57,22 @@ class Readout:
         return sign(numerator > 0) if numerator else 0
 
     def learn(self, x, reply):
+        self._update(x, reply, 1)
+
+    def forget(self, x, reply):
+        """Remove one recorded answer. Its owner keeps the receipt until use."""
+        self._update(x, reply, -1)
+
+    def _update(self, x, reply, change):
         # Rank-one inverse update with the new determinant as common denominator.
         u = [dot(row, x) for row in self.adj]
-        det = self.det + dot(x, u)
-        self.adj = [[(det*p - a*b)//self.det for p, b in zip(row, u)]
+        det = self.det + change*dot(x, u)
+        if det < 1:
+            raise ValueError("Cannot remove this observation from the fit.")
+        self.adj = [[(det*p - change*a*b)//self.det for p, b in zip(row, u)]
                     for row, a in zip(self.adj, u)]
         self.det = det
-        self.rhs = [r + reply*v for r, v in zip(self.rhs, x)]
+        self.rhs = [r + change*reply*v for r, v in zip(self.rhs, x)]
 
 
 @dataclass(frozen=True)
