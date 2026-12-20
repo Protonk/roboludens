@@ -75,6 +75,55 @@
     (try (f (.toFile file))
          (finally (Files/deleteIfExists file) (Files/deleteIfExists path)))))
 
+(deftest keep-the-appointment
+  (let [table #(position/position % (repeat 3 "at noon.") {:next [[1 1]]})
+        start (table "«savoir», savoir !")
+        revised (table "«savoir», sentir !")
+        move (play/substitute split 0 1 "sentir")
+        tail [(assoc gang :witnesses []) gang]
+        [ordinary changed] (play/variants start (cons split tail) 0 [split move])
+        ready (play/play revised (cons split tail))
+        visit (play/view changed 0 0)]
+    (is (= ordinary (play/play start (cons split tail))))
+    (is (= start (:start changed)))
+    (is (= move (get-in changed [:log 0 :supplies])))
+    (is (= {:place 1 :from "savoir" :to "sentir"} (:substitution visit)))
+    (is (= [1 "sentir"] ((juxt :seat :word) visit)))
+    (is (= (rest (play/replay ready)) (rest (play/replay changed))))
+    (is (= (:source revised) (:source (:end changed)) (:french (:end changed))))
+    (is (thrown? ExceptionInfo
+                 (play/replay (assoc-in changed [:log 0 :events 0 :substitution :from] "voir"))))
+    (with-file (fn [file]
+                 (save/save! file changed)
+                 (is (= changed (save/open-game file)))))))
+
+(deftest before-the-second-visit
+  (let [start (position/position "combat savoir.\n\ncombat savoir."
+                                 (repeat 3 "at noon.\n\nat noon.") {:next [[0 0] [1 1]]})
+        game (play/play start [(play/substitute split 1 1 "mentir")])
+        [a b] (get-in game [:log 0 :events])]
+    (is (= ["combat savoir." "combat mentir."] (:source (:end game))))
+    (is (nil? (:substitution a)))
+    (is (= 2 (:beat a) (:start b)))
+    (is (= "mentir" (:word b) (get-in (play/view game 0 1) [:substitution :to])))))
+
+(deftest one-word-when-the-loan-is-home
+  (let [start (position/position "combat savoir." (repeat 3 "at noon.") {:next [[1 1]]})
+        lent (play/play start [split])
+        wait (assoc gang :witnesses [])
+        waiting (play/then lent wait)
+        move (play/substitute gang 0 1 "rêver")]
+    (doseq [game [lent waiting]]
+      (is (thrown? ExceptionInfo (play/then game move))))
+    (let [returned (play/then waiting gang)
+          changed (play/then returned move)]
+      (is (= ["combat rêver."] (:source (:end changed))))
+      (is (= (dissoc (:end returned) :number :source :french)
+             (dissoc (:end changed) :number :source :french))))
+    (doseq [edit [nil [0 1] [0 1 "un" "deux"] [-1 1 "rêver"] [1 1 "rêver"]
+                  [0 2 "rêver"] [0 1 ""] [0 1 "deux mots"] [0 1 "mot."] [0 1 "du"]]]
+      (is (thrown? ExceptionInfo (game/step start (assoc split :substitute edit)))))))
+
 (deftest each-fit-travels-with-its-reader
   (doseq [options [{:twice :bias} {:twice :feedback}]]
     (let [start (position/position "combat savoir.\n\ncombat savoir."

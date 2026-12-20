@@ -1,7 +1,7 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
             [ludens.play :refer [at at-dates comparison controlled hearing latency
-                                pages play then trial variants view]]
+                                pages play substitute then trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
             [ludens.save :refer [open-game save!]]))
@@ -79,6 +79,8 @@
   (latency (variants (second (through-25 true)) 11
                      [{:phase :gang :forget true} {:phase :gang :forget false}]))
   (def counted (through-25 (at-noon {:twice :feedback}) false))
+  (def due (then (first counted) gang))
+  (view (then due (substitute split 0 1 "mentir")) 26 0)
   (mapv #(:offer (view % 24 0)) counted)
   (mapv #(get-in % [:log 24 :events 0 :proposal :forecast]) (through-25 false))
   (readings 1 stage-2)

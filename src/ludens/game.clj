@@ -2,6 +2,7 @@
   (:require [ludens.clock :as clock]
             [ludens.exchange :as exchange]
             [ludens.letters :as letters]
+            [ludens.position :as position]
             [ludens.reader :as reader]
             [ludens.text :as text]))
 
@@ -111,8 +112,21 @@
         (repay game n loan pages hits k move event)))
     [game {:action :clear}]))
 
+(defn- change-word [game n place word]
+  (when (get-in game [:loans n])
+    (throw (ex-info "Wait for this paragraph's loan to return." {:paragraph n})))
+  (let [page (get-in game [:source n])
+        words (text/cut text/letters page)]
+    (when-not (and (nat-int? place) (get words place)
+                   (string? word) (re-matches text/letters word))
+      (throw (ex-info "Choose an existing place and one French word."
+                      {:paragraph n :place place :word word})))
+    (let [revised (text/render text/letters page (assoc words place word))]
+      [(-> game (assoc-in [:source n] revised) (assoc-in [:french n] revised) position/check)
+       {:place place :from (words place) :to word}])))
+
 (defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment order
-                              witnesses target] :as move}]
+                             witnesses target substitute] :as move}]
   (let [allowed (case phase
                   :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment}
                   :gang  #{:phase :order :forget :witnesses :target}
@@ -122,7 +136,10 @@
     ;; Hit order breaks ties. Equal sets can visit the books in different orders.
     (when (and (contains? move :witnesses) (not (sequential? witnesses)))
       (throw (ex-info "Give the witnesses in order, for example [2 1 0]." {:move move})))
-    (when-not (and (every? allowed (keys move))
+    (when-not (and (every? (conj allowed :substitute) (keys move))
+                   (or (not (contains? move :substitute))
+                       (and (vector? substitute) (= 3 (count substitute))
+                            (nat-int? (first substitute)) (< (first substitute) size)))
                    (every? boolean? (vals (select-keys move [:echo :carry :forget])))
                    (or (empty? changes) echo)
                    (= (count changes) (count alter-echo))
@@ -140,13 +157,16 @@
 (defn- visit-through [position move stop]
   (let [size (count (:source position))
         instruction (prepare size move)
+        [paragraph place word] (:substitute instruction)
         visit (case (:phase move) :split split :gang gang)]
     (loop [game position, n 0, events []]
       (if (= n stop)
         [game events]
         (let [start (get-in game [:clock :beat])
+              [game change] (if (= n paragraph) (change-word game n place word) [game nil])
               [game event] (visit game n instruction)
-              event (assoc event :paragraph n :start start :beat (get-in game [:clock :beat]))]
+              event (cond-> (assoc event :paragraph n :start start :beat (get-in game [:clock :beat]))
+                      change (assoc :substitution change))]
           (recur game (inc n) (conj events event)))))))
 
 (defn players-before [position move paragraph]

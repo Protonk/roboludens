@@ -4,6 +4,11 @@
             [ludens.reader :as reader]
             [ludens.text :as text]))
 
+(defn substitute
+  "Change one French word just before the move visits its paragraph. Both indices start at zero."
+  [move paragraph place word]
+  (assoc move :substitute [paragraph place word]))
+
 (defn then
   "Play one more move, keeping the earlier record."
   [{:keys [end log] :as game} move]
@@ -106,7 +111,9 @@
        :positions-differ positions :positions-reunite together
        :pages-differ pages :pages-reunite same-pages
        :events-differ (visit identity)
+       :forecasts-differ (visit #(get-in % [:proposal :forecast]))
        :offers-differ (visit #(get-in % [:proposal :yes]))
+       :replies-differ (visit #(get-in % [:reply :yes]))
        :exchanges-differ (visit exchange)})))
 
 (defn- visit [game stage paragraph]
@@ -129,6 +136,7 @@
         move (get-in game [:log (- stage (get-in game [:start :number])) :supplies])
         players (players-before here move paragraph)]
     (merge {:action action :paragraph paragraph :readers (mapv reader/votes players)}
+           (select-keys event [:substitution])
            (when (= action :lend)
              (assoc (reader/view (players seat) (text/tail word 3) (deliveries event))
                     :seat seat :word word :reply (:reply event))))))
