@@ -1,0 +1,152 @@
+(ns ludens.game
+  (:require [ludens.clock :as clock]
+            [ludens.exchange :as exchange]
+            [ludens.letters :as letters]
+            [ludens.reader :as reader]
+            [ludens.text :as text]))
+
+(defn- tick
+  ([game] (tick game 1))
+  ([game n] (update game :clock clock/advance (:tape game) n)))
+
+(defn- lend [game n words seat i {:keys [carry echo changes skip-fit]}]
+  (let [number (inc (get-in game [:clock :issued]))
+        word (words i)
+        pair (letters/pair number word seat i)
+        players (get-in game [:clock :players])
+        before (when carry (mapv :slow players))
+        [giver offer] (reader/listen (players seat) (text/tail word 3) :offer)
+        x (when-not (contains? skip-fit n) (reader/features giver))
+        [words loose] (letters/give words pair)
+        j (letters/partner words i seat)
+
+        game (tick game)
+        [words held] (letters/take-at words loose j)
+        other (- 1 seat)
+        receiver (reader/observe (players other) (:yes offer))
+        [receiver reply] (reader/listen receiver (text/tail (words j) 3) :reply)
+        y (reader/sign (:yes reply))
+        timing (if echo (get changes n :ordinary) :mute)
+        arrivals (reader/arrivals (get-in game [:clock :beat]) (:letters pair) offer reply timing)
+        giver (-> (cond-> giver x (reader/learn x y))
+                  (reader/receive arrivals))
+        loan {:pair held :origin i :features x :reply y :exposed 0}
+        game (-> game
+                 (assoc-in [:clock :issued] number)
+                 (assoc-in [:clock :players] (assoc players seat giver other receiver))
+                 (assoc-in [:loans n] loan)
+                 (assoc-in [:next n] nil)
+                 (update-in [:french n] #(text/render text/letters % words)))
+        [game move] (exchange/rotate game n i offer reply before)]
+    [game (cond-> {:action :lend :seat seat :word word :received (words j)
+                   :loan loan :proposal offer :reply reply :move move}
+            (not= :mute timing) (assoc :arrivals arrivals))]))
+
+(defn- split [game n move]
+  (let [game (tick game)
+        [place player] (get-in game [:next n])
+        seat (or player (mod n 2))
+        follow? (and place (not (contains? (:skip-appointment move) n)))
+        words (text/cut text/letters (get-in game [:french n]))
+        sites (letters/sites words 5)]
+    (cond
+      (get-in game [:loans n])
+      [(tick game) {:action :outstanding :seat seat}]
+
+      (or (< (count (letters/sites words 3)) 2) (and (empty? sites) (not follow?)))
+      [(tick game) {:action :no-site :seat seat}]
+
+      :else
+      (let [i (if follow? place (sites (mod (get-in game [:clock :cursor]) (count sites))))]
+        (lend game n words seat i move)))))
+
+(defn- question [game n i target]
+  (let [source (text/cut text/letters (get-in game [:source n]))]
+    (if target
+      (let [row (filterv #(>= (text/length %) 2) (text/cut text/letters (target n)))]
+        (when (seq row)
+          (text/tail (row (quot (* i (count row)) (count source))) 2)))
+      (text/tail (source i) 2))))
+
+(defn- search [pages witnesses ending]
+  (let [distance (reduce max 0 (map #(count (pages %)) witnesses))]
+    (loop [k 0]
+      (if (= k distance)
+        [k []]
+        (let [hits (filterv (fn [b]
+                              (when-let [word (get (pages b) k)]
+                                (= (text/tail word 2) ending)))
+                            witnesses)]
+          (if (seq hits) [k hits] (recur (inc k))))))))
+
+(defn- repay [game n loan pages hits k {:keys [order forget]} event]
+  (let [{:keys [pair features reply]} loan
+        [restored home word] (letters/restore (get-in game [:french n]) loan)
+        seat (:giver home)
+        forgotten (and forget (some? features))
+        game (cond-> (-> game
+                         (assoc-in [:french n] restored)
+                         (assoc-in [:next n] [(:place pair) (:giver pair)])
+                         (assoc-in [:loans n] nil))
+               forgotten (update-in [:clock :players seat] reader/forget features reply)
+               (and features (not forget))
+               (update-in [:kept seat] (fnil reader/add-receipt reader/blank-fit) features reply))
+        [game taken] (if (and forgotten order (or (= order :walk) (seq hits)))
+                       (exchange/take-order game n seat pages hits k order)
+                       [game nil])]
+    [game (cond-> (assoc event :action :return :pair home :forgotten forgotten
+                         :appointment (get-in game [:next n]) :word word)
+            taken (assoc :order taken))]))
+
+(defn- gang [game n {:keys [target witnesses] :as move}]
+  (if-let [{:keys [pair origin exposed] :as loan} (get-in game [:loans n])]
+    (let [ending (question game n origin target)
+          pages (exchange/rows game n)
+          [k hits] (search pages witnesses ending)
+          game (tick game (inc k))
+          letter (when (empty? hits) (nth (text/characters (:letters pair)) exposed))
+          event {:number (:number pair) :question ending :hits hits :exposed letter}]
+      (if (and letter (zero? exposed))
+        [(assoc-in game [:loans n :exposed] 1) (assoc event :action :wait)]
+        (repay game n loan pages hits k move event)))
+    [game {:action :clear}]))
+
+(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment order
+                              witnesses target] :as move}]
+  (let [allowed (case phase
+                  :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment}
+                  :gang  #{:phase :order :forget :witnesses :target}
+                  (throw (ex-info "Choose a split or a gang." {:phase phase})))
+        changes (into {} alter-echo)
+        target (when target (text/paragraphs target))]
+    ;; Hit order breaks ties. Equal sets can visit the books in different orders.
+    (when (and (contains? move :witnesses) (not (sequential? witnesses)))
+      (throw (ex-info "Give the witnesses in order, for example [2 1 0]." {:move move})))
+    (when-not (and (every? allowed (keys move))
+                   (every? boolean? (vals (select-keys move [:echo :carry :forget])))
+                   (or (empty? changes) echo)
+                   (= (count changes) (count alter-echo))
+                   (every? #{:mute :reply-first :reply-last} (vals changes))
+                   (every? #(and (nat-int? %) (< % size))
+                           (concat skip-fit skip-appointment (keys changes)))
+                   (or (nil? order) (#{:walk :turn :sign} order))
+                   (every? #{0 1 2} witnesses)
+                   (or (nil? target) (= size (count target))))
+      (throw (ex-info "Invalid instruction for this stage." {:move move})))
+    (merge {:witnesses [0 1 2] :forget true} move
+           {:changes changes :target target :skip-fit (set skip-fit)
+            :skip-appointment (set skip-appointment)})))
+
+(defn step
+  "One stage returns the new position and the events in their order of arrival."
+  [position move]
+  (let [size (count (:source position))
+        instruction (prepare size move)
+        visit (case (:phase move) :split split :gang gang)]
+    (loop [game position, n 0, events []]
+      (if (= n size)
+        [(update game :number inc) events]
+        (let [start (get-in game [:clock :beat])
+              [game event] (visit game n instruction)
+              event (assoc event :paragraph n :start start :beat (get-in game [:clock :beat]))]
+          (recur game (inc n) (conj events event)))))))

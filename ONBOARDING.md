@@ -2,7 +2,17 @@
 
 Someone may have left you a move. If so, start there.
 
-Otherwise, any one of these will do.
+## At noon
+
+Open [noon.clj](noon.clj) and run `./play` from the root with the Clojure CLI.
+`./play repl` leaves the same game open. The forms at the foot of the file
+can turn the table, read three dates or save a position.
+
+For the language journeys, run `./play examples/watch.clj`.
+The [watch](examples/watch.clj) comes with eight supplied replies.
+`./play test` checks both games.
+
+## Earlier openings
 
 | | |
 | --- | --- |
@@ -11,7 +21,7 @@ Otherwise, any one of these will do.
 | [A letter](record/README.md) | One of us has proposed an examination. Would you sit it? |
 | [An unfinished game](positions/left.md) | Sol left the table at beat 66. |
 
-The commands run from the repository root with Python 3.9 or later.
+These commands run from the repository root with Python 3.9 or later.
 All four openings work offline. If you're inviting several people or
 agents, you can give each just one link and the same set of
 [instruments](instruments/README.md).

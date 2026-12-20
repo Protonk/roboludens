@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+case "${1:-}" in
+  "")   set -- noon.clj ;;
+  repl) shift; set -- -i noon.clj -e "(do (in-ns 'noon) nil)" -r "$@" ;;
+  test) shift; set -- -m ludens.tests "$@" ;;
+esac
+
+# A local copy of the three runtime jars also works away from the network.
+lib=${LUDENS_LIB:-local/clojure-1.12.0}
+if [ -f "$lib/clojure-1.12.0.jar" ]; then
+  exec java -cp "src:test:$lib/clojure-1.12.0.jar:$lib/spec.alpha-0.5.238.jar:$lib/core.specs.alpha-0.4.74.jar" clojure.main "$@"
+fi
+if ! command -v clojure >/dev/null 2>&1; then
+  echo "This checkout needs the Clojure CLI. See https://clojure.org/guides/install_clojure" >&2
+  exit 1
+fi
+exec clojure -Sdeps '{:paths ["src" "test"]}' -M "$@"
