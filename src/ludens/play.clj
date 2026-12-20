@@ -1,15 +1,21 @@
 (ns ludens.play
-  (:require [ludens.game :refer [step]]
-            [ludens.position :as position]))
+  (:require [ludens.game :refer [players-before step]]
+            [ludens.position :as position]
+            [ludens.reader :as reader]
+            [ludens.text :as text]))
 
-(defn play [start moves]
-  (loop [here (position/check start), moves (seq moves), log []]
-    (if moves
-      (let [move (first moves)
-            move (cond-> move (sequential? (:witnesses move)) (update :witnesses vec))
-            [there events] (step here move)]
-        (recur there (next moves) (conj log {:supplies move :events events})))
-      {:start start :log log :end here})))
+(defn then
+  "Play one more move, keeping the earlier record."
+  [{:keys [end log] :as game} move]
+  (when-not (and end (vector? log))
+    (throw (ex-info "Begin a game with (play position)." {})))
+  (let [move (cond-> move (sequential? (:witnesses move)) (update :witnesses vec))
+        [there events] (step end move)]
+    (assoc game :log (conj log {:supplies move :events events}) :end there)))
+
+(defn play
+  ([start] {:start (position/check start) :log [] :end start})
+  ([start moves] (reduce then (play start) moves)))
 
 (defn replay
   "Check every receipt and the exit. Keep even visually identical positions."
@@ -33,6 +39,20 @@
     (or (get positions i)
         (throw (ex-info "Choose a stage in this game." {:stage stage})))))
 
+(defn variants
+  "Replace the move leaving an absolute stage. Play the same continuation in each game."
+  ([game stage choices]
+   (replay game)
+   (variants (:start game) (mapv :supplies (:log game)) stage choices))
+  ([start plan stage choices]
+   (let [moves (vec plan)
+         i (- stage (:number start))]
+     (when-not (and (nat-int? i) (< i (count moves)) (<= 2 (count choices)))
+       (throw (ex-info "Choose an existing move and at least two alternatives." {:stage stage})))
+     (let [prefix (play start (subvec moves 0 i))
+           tail (subvec moves (inc i))]
+       (mapv #(reduce then (then prefix %) tail) choices)))))
+
 (defn- check-openings [openings]
   (let [changes (mapv :alter-echo openings)
         n (ffirst (first changes))]
@@ -53,14 +73,65 @@
 (defn at-dates [positions book stages]
   (mapv #(nth (position/manuscripts (at positions %)) book) stages))
 
-(defn hearing [game stage paragraph]
+(defn- exchange [{:keys [move order]}]
+  (cond
+    move (let [turns (for [{:keys [book reversed distinct]} (:carried move)
+                           :when (and reversed distinct)] book)]
+           [:rotate (:starts move) (:width move) (:direction move) (set turns)])
+    (:changed order) [:swap (:book order) (:place order)]))
+
+(defn- separation [histories dates project]
+  (let [same? (fn [stage] (apply = (map #(project (at % stage)) histories)))
+        apart (drop-while same? dates)]
+    [(first apart) (first (filter same? (rest apart)))]))
+
+(defn latency
+  "Compare aligned games. Positions and pages have stage numbers. Visits have
+  [stage left, paragraph] as in hearing and view. Nil means unseen by the end."
+  [games]
+  (let [spans (mapv #(vector (get-in % [:start :number]) (count (:log %))
+                             (count (get-in % [:start :source]))) games)]
+    (when-not (and (<= 2 (count games)) (apply = spans))
+      (throw (ex-info "Compare at least two games over the same stages and paragraphs." {})))
+    (let [[start n size] (first spans)
+          histories (mapv replay games)
+          dates (range start (inc (+ start n)))
+          [positions together] (separation histories dates identity)
+          [pages same-pages] (separation histories dates :books)
+          visit (fn [f]
+                  (first (for [i (range n) p (range size)
+                               :when (not (apply = (map #(f (get-in % [:log i :events p])) games)))]
+                           [(+ start i) p])))]
+      {:through (+ start n)
+       :positions-differ positions :positions-reunite together
+       :pages-differ pages :pages-reunite same-pages
+       :events-differ (visit identity)
+       :offers-differ (visit #(get-in % [:proposal :yes]))
+       :exchanges-differ (visit exchange)})))
+
+(defn- visit [game stage paragraph]
   (let [index (- stage (get-in game [:start :number]))
         event (get-in game [:log index :events paragraph])]
-    (when-not event
-      (throw (ex-info "Choose a recorded visit." {:stage stage :paragraph paragraph})))
-    (mapv (fn [{:keys [letter reply]}] (or letter (if reply :yes :no)))
-          (or (:arrivals event)
-              (when (:reply event) [{:reply (get-in event [:reply :yes])}])))))
+    (or event (throw (ex-info "Choose a recorded visit." {:stage stage :paragraph paragraph})))))
+
+(defn- deliveries [{:keys [arrivals reply beat]}]
+  (or arrivals (when reply [{:beat beat :reply (:yes reply)}])))
+
+(defn hearing [game stage paragraph]
+  (mapv (fn [{:keys [letter reply]}] (or letter (if reply :yes :no)))
+        (deliveries (visit game stage paragraph))))
+
+(defn view
+  "Inspect the move leaving stage, including any earlier visits in that move."
+  [game stage paragraph]
+  (let [{:keys [seat word action] :as event} (visit game stage paragraph)
+        here (at (replay game) stage)
+        move (get-in game [:log (- stage (get-in game [:start :number])) :supplies])
+        players (players-before here move paragraph)]
+    (merge {:action action :paragraph paragraph :readers (mapv reader/votes players)}
+           (when (= action :lend)
+             (assoc (reader/view (players seat) (text/tail word 3) (deliveries event))
+                    :seat seat :word word :reply (:reply event))))))
 
 (defn comparison
   "Replay all three games, including attempts that delivered the same reply in the same place."

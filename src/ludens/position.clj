@@ -1,23 +1,10 @@
 (ns ludens.position
   (:require [clojure.string :as str]
             [ludens.clock :as clock]
+            [ludens.fit :as fit]
             [ludens.letters :as letters]
             [ludens.reader :as reader]
             [ludens.text :as text]))
-
-(defn- signs? [xs]
-  (and (vector? xs) (= 10 (count xs)) (every? #{-1 1} xs) (= 1 (peek xs))))
-
-(defn- line? [row]
-  (and (vector? row) (= 10 (count row)) (every? integer? row)))
-
-(defn- fit? [{:keys [adj det rhs] :as fit}]
-  (and (integer? det) (pos? det) (line? rhs)
-       (vector? adj) (= 10 (count adj)) (every? line? adj)
-       (or (> det 1) (= fit reader/blank-fit))))
-
-(defn- reader? [{:keys [fast slow readout]}]
-  (and (nat-int? fast) (< fast 256) (#{-1 1} slow) (fit? readout)))
 
 ;; The pair now names its holder. The other seat fitted the reply.
 (defn- receipts [loans]
@@ -25,7 +12,7 @@
     [(- 1 (:giver pair)) features reply]))
 
 (defn- check-fits [{:keys [clock loans kept number]}]
-  (let [base (mapv #(get kept % reader/blank-fit) [0 1])
+  (let [base (mapv #(or (get kept %) (reader/empty-fit (get-in clock [:players %]))) [0 1])
         expected (reduce (fn [fits [seat x y]]
                            (update fits seat reader/add-receipt x y))
                          base (receipts loans))]
@@ -40,13 +27,13 @@
   (let [prior (reduce (fn [players [seat x y]] (update players seat reader/forget x y))
                       (:players clock) (receipts loans))
         kept (into {} (for [[seat player] (map-indexed vector prior)
-                            :when (not= reader/blank-fit (:readout player))]
+                            :when (not= (reader/empty-fit player) (:readout player))]
                         [seat (:readout player)]))]
     (cond-> game (seq kept) (assoc :kept kept))))
 
 (defn- check-loan [source french issued {:keys [pair origin features reply exposed] :as loan}]
   (and (nat-int? origin) (not= origin (:place pair))
-       (#{0 1} exposed) (#{-1 1} reply) (or (nil? features) (signs? features))
+       (#{0 1} exposed) (#{-1 1} reply) (or (nil? features) (reader/features? features))
        (pos-int? (:number pair)) (<= (:number pair) issued)
        (#{0 1} (:giver pair)) (= 1 (:deliveries pair))
        (nat-int? (:place pair)) (re-matches #"\p{L}{2}" (:letters pair))
@@ -60,9 +47,9 @@
     (when-not (and (pos? size) (nat-int? number) (nil? hand)
                    (or (nil? tape) (and (string? tape) (re-matches #"[HT]+" tape)))
                    (every? nat-int? [beat cursor issued]) (false? travelling) (nil? parcel)
-                   (vector? players) (= 2 (count players)) (every? reader? players)
+                   (vector? players) (= 2 (count players)) (every? reader/reader? players)
                    (or (nil? kept) (and (map? kept) (every? #{0 1} (keys kept))
-                                        (every? fit? (vals kept))))
+                                        (every? fit/valid? (vals kept))))
                    (vector? books) (= 3 (count books))
                    (every? aligned? [source french loans next]) (every? aligned? books)
                    (every? #(and (string? %) (not (str/blank? %))) source)

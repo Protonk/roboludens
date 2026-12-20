@@ -17,6 +17,40 @@
 (defn- opening [start]
   (:opening (play/comparison (play/trial start openings []))))
 
+(deftest one-move-at-a-time
+  (let [start (position/position "combat savoir." (repeat 3 "fair play."))
+        first-move (play/then (play/play start) split)
+        game (play/then first-move gang)
+        waiting (assoc gang :witnesses [])
+        choices [waiting (assoc waiting :forget false)]
+        games (play/variants game 1 choices)
+        resumed (play/variants (:end first-move) [gang] 1 choices)]
+    (is (= game (play/play start [split gang])))
+    (is (= 1 (count (:log first-move))))
+    (is (= (mapv :end games) (mapv :end resumed)))
+    (is (= choices (mapv #(get-in % [:log 1 :supplies]) games)))
+    (is (= [:wait :wait] (mapv #(get-in % [:log 1 :events 0 :action]) games)))
+    (is (every? nil? (vals (dissoc (play/latency games) :through))))
+    (is (= [1 0] (:events-differ (play/latency [game (first games)]))))
+    (is (thrown? ExceptionInfo (play/latency [game first-move])))
+    (is (thrown? ExceptionInfo (play/latency [(first resumed) first-move])))
+    (is (thrown? ExceptionInfo (play/variants game 2 choices)))
+    (is (thrown? ExceptionInfo (play/variants (assoc game :end start) 1 choices)))))
+
+(deftest inspect-a-later-paragraph
+  (let [books (repeat 3 "fair play.")
+        start (position/position "combat savoir." books)
+        two (position/position "combat savoir.\n\ncombat savoir." (map #(str % "\n\n" %) books))
+        game (play/play two [{:phase :split :skip-fit [1]} gang])
+        event (get-in game [:log 0 :events 1])
+        before (get-in (play/then (play/play start) {:phase :split}) [:end :clock :players])
+        seen (play/view game 0 1)]
+    (is (= (mapv reader/votes before) (:readers seen)))
+    (is (= (:proposal event) (select-keys (:offer seen) [:forecast :yes :heard])))
+    (is (= [(get-in event [:reply :yes])] (mapv :reply (:arrivals seen))))
+    (is (= (:end game) (peek (play/replay game))))
+    (is (thrown? ExceptionInfo (play/view game 0 2)))))
+
 (deftest what-arrived
   (let [books (repeat 3 "fair play.")
         start (position/position "combat savoir." books)
@@ -40,6 +74,24 @@
         file (.resolve path "game.edn")]
     (try (f (.toFile file))
          (finally (Files/deleteIfExists file) (Files/deleteIfExists path)))))
+
+(deftest each-fit-travels-with-its-reader
+  (doseq [options [{:twice :bias} {:twice :feedback}]]
+    (let [start (position/position "combat savoir.\n\ncombat savoir."
+                                   (repeat 3 "at noon.\n\nat noon.")
+                                   {:players [(reader/reader) (reader/reader 0 -1 options)]
+                                    :next [[0 0] [0 1]]})
+          game (play/play start [split (assoc gang :forget false) split])
+          here (:end game)]
+      (is (= [10 11] (mapv #(count (:features %)) (:loans (second (play/replay game))))))
+      (is (= [10 11] (mapv #(count (get-in here [:kept % :rhs])) [0 1])))
+      (is (thrown? ExceptionInfo (position/check (update-in here [:clock :players 1] dissoc :twice))))
+      (with-file (fn [file]
+                   (save/save! file here)
+                   (let [saved (save/open-game file)]
+                     (is (= here saved))
+                     (is (= (:end (play/play saved [gang gang]))
+                            (:end (reduce play/then game [gang gang]))))))))))
 
 (deftest fair-play
   (let [start (position/position "combat savoir." (repeat 3 "fair play."))

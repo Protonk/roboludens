@@ -11,6 +11,8 @@
    {:route [:fr :en :de :fr :en] :early false}
    {:route [:fr :de :en :fr :en] :early true}])
 
+(defn identity-translation [departure _from _to] departure)
+
 (defn- touch [a b]
   (let [[left x] (text/split-end a 3)
         [right y] (text/split-end b 3)]
@@ -124,3 +126,17 @@
     (when-not (and (= 3 (count sources)) (apply = sources))
       (throw (ex-info "Give three journeys of the same French manuscript." {})))
     (position/position (str/join "\n\n" (first sources)) (mapv replay records))))
+
+(defn seatings
+  "Same three books, same new clock. Within each row the pairs sit in journey order."
+  [records]
+  (let [table (entrance records)
+        pairs (mapv #(-> % :log peek :position :players) records)
+        seat (fn [players]
+               (-> table
+                   (assoc-in [:clock :players] players)
+                   position/with-prior-fits
+                   position/check))]
+    {:whole       (mapv seat pairs)
+     :without-fit (mapv #(seat (mapv reader/without-fit %)) pairs)
+     :fresh       [table table table]}))

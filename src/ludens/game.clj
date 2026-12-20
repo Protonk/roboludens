@@ -90,7 +90,7 @@
                          (assoc-in [:loans n] nil))
                forgotten (update-in [:clock :players seat] reader/forget features reply)
                (and features (not forget))
-               (update-in [:kept seat] (fnil reader/add-receipt reader/blank-fit) features reply))
+               (update-in [:kept seat] reader/add-receipt features reply))
         [game taken] (if (and forgotten order (or (= order :walk) (seq hits)))
                        (exchange/take-order game n seat pages hits k order)
                        [game nil])]
@@ -137,16 +137,25 @@
            {:changes changes :target target :skip-fit (set skip-fit)
             :skip-appointment (set skip-appointment)})))
 
-(defn step
-  "One stage returns the new position and the events in their order of arrival."
-  [position move]
+(defn- visit-through [position move stop]
   (let [size (count (:source position))
         instruction (prepare size move)
         visit (case (:phase move) :split split :gang gang)]
     (loop [game position, n 0, events []]
-      (if (= n size)
-        [(update game :number inc) events]
+      (if (= n stop)
+        [game events]
         (let [start (get-in game [:clock :beat])
               [game event] (visit game n instruction)
               event (assoc event :paragraph n :start start :beat (get-in game [:clock :beat]))]
           (recur game (inc n) (conj events event)))))))
+
+(defn players-before [position move paragraph]
+  (when-not (and (nat-int? paragraph) (< paragraph (count (:source position))))
+    (throw (ex-info "Choose a paragraph in this game." {:paragraph paragraph})))
+  (get-in (visit-through position move paragraph) [0 :clock :players]))
+
+(defn step
+  "One stage returns the new position and the events in their order of arrival."
+  [position move]
+  (let [[game events] (visit-through position move (count (:source position)))]
+    [(update game :number inc) events]))
