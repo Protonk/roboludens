@@ -16,7 +16,7 @@
 
 ;; Exercise the public examples without any private manuscripts.
 (binding [*out* (java.io.StringWriter.)]
-  (load-file "noon.clj")
+  (load-file "examples/appointment.clj")
   (load-file "examples/catch.clj")
   (load-file "examples/watch.clj"))
 
@@ -156,6 +156,18 @@
           times (play/latency games)]
       (is (= [24 0] (:offers-differ times)))
       (is (= 25 (:pages-differ times))))))
+
+(deftest the-second-word-at-noon
+  (let [{a :A b :B} appointment/games
+        times (mapv #(play/latency [%1 %2]) a b)
+        apart (juxt :forecasts-differ :offers-differ :replies-differ :exchanges-differ :pages-differ)]
+    (is (every? nil? (apart (first times))))
+    (is (= [[26 0] [38 0] nil [38 0] 39] (apart (second times)) (apart (last times))))
+    (doseq [[_ [control changed other]] appointment/histories]
+      (is (= (first control) (first changed) (first other)))
+      (is (= (mapv :books changed) (mapv :books other)))
+      (is (not= (:source (peek changed)) (:source (peek other)))))
+    (is (not= (appointment/across :A 39) (appointment/across :B 39)))))
 
 (deftest turning-a-strip
   (let [pages ["In the battle." "We play again." "I saw the clock."]
