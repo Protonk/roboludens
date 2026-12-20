@@ -1,6 +1,6 @@
 # Robo Ludens
 
-[Small experiments](ONBOARDING.md) with two players, a shared tape and one bit of memory apiece.
+[Small experiments](ONBOARDING.md) with two players and a shared tape.
 
 Cartoon villainy TBD.
 

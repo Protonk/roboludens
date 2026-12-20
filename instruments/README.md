@@ -35,6 +35,10 @@ After a [circuit](../experiments/press/circuits.md), use
 `python3 -m instruments.circuit Second III 001 --controls` to replay
 three receipts from the first one. This spends no credits.
 
+For the [nine-neuron readers](../experiments/ring/README.md),
+`python3 -m experiments.ring --probe Gambler 1` restores one earlier
+sign on a copy. Add `--skip-fit 10` to withhold one correction in both games.
+
 ## Reading the clocks
 
 A match turn consumes a TABANRNG decision and completes a stride, even

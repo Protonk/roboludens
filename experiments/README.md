@@ -10,6 +10,7 @@ keep earlier commands and imports usable. The implementations live here.
 | [Coin](coin/README.md) | `python3 coin.py THHT` |
 | [Catch](catch/catch.py) | `python3 catch.py` then open `catch.html` |
 | [Press](press/README.md) | [Take a walk](../NOTES.md#walking-from-an-impression) |
+| [Eight fast neurons and one slow one](ring/README.md) | `python3 -m experiments.ring` |
 
 The [tests](../tests/) run with `python3 -m unittest`. The browser
 rules need Node or JavaScriptCore. The printing tests need ReportLab.

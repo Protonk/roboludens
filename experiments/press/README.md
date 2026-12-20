@@ -52,5 +52,8 @@ eligible exchange without consulting either network.
 [Operate the press](handle.md) with five instructions or [sit down with
 three impressions](sitting.md).
 
+[Two readers](../ring/README.md) can also approach a join one character
+at a time. Each can act before reaching it.
+
 [Instruments](../../instruments/README.md) · [The press](../../NOTES.md#the-press) ·
 [Other entrances](../../ONBOARDING.md)
