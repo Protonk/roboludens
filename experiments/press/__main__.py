@@ -1,0 +1,111 @@
+"""Sit, read, examine, deal, return."""
+import argparse
+import json
+from pathlib import Path
+
+from experiments.press.edition import COVERS, check_label, edition, examination, table
+from experiments.press.press import read, write_new
+from experiments.press.strips import Game
+
+
+def describe(cut):
+    size = len(cut["strips"])
+    lower = cut["lower"]
+    bounds = str(size) if lower == size else f"between {lower} and {size} (using {size})"
+    bits = cut["bits32"]
+    result = "page too short" if bits is None else f"{bits:.6f} bits"
+    return f"Common strips   {bounds}\nMedian passage   {cut['median']:g} words\n32 words   {result}"
+
+
+def load_game(home, label):
+    cut = examination(home, label)
+    folder = table(home, label) / "moves"
+    saved = sorted(folder.glob("*.json"))
+    if saved:
+        game = Game.resume(cut["strips"], cut["joins"], json.loads(read(saved[-1])))
+    else:
+        game = Game(cut["strips"], cut["joins"])
+    return cut, game, folder, len(saved)
+
+
+def manuscript(cut, game):
+    return "".join(cut["strips"][i] for i in game.order())
+
+
+def play(home, label, beats=None):
+    cut, game, folder, count = load_game(home, label)
+    if game.status == "playing":
+        game.play(beats)
+        state = json.dumps(game.record(), indent=2, ensure_ascii=False)
+        write_new(folder / f"{count+1:08d}.json", state.encode())
+    if game.status != "complete":
+        return f"{game.status}   {len(game.history)} placed   {len(game.loose)} loose"
+    previous = {"".join(cut["strips"][i] for i in order) for order in cut["orders"]}
+    kind = "repeat" if manuscript(cut, game) in previous else "new"
+    return f"complete   {len(game.history)} placed   {kind}"
+
+
+def returned(home, label):
+    cut, game, _, _ = load_game(home, label)
+    english = manuscript(cut, game)
+    french = read(home / ".press" / "sets" / label / "fr.txt")
+    return english, french
+
+
+def reading(home, label, fourth, compositor):
+    check_label(label)
+    shelf = home / "output" / "pdf" / label
+    if fourth:
+        path = home / "output" / "pdf" / "Returns" / (label + ".pdf")
+        english, _ = returned(home, label)
+        if not path.exists():
+            write_new(path, compositor(english))
+        return str(path)
+    copies = [shelf / (c+".pdf") for c in COVERS]
+    if not all(path.is_file() for path in copies):
+        raise ValueError("This sitting does not have three reading copies.")
+    return "\n".join(map(str, copies))
+
+
+def typeset(english):
+    from experiments.press.typeset import book
+    return book(english)
+
+
+def main(argv=None, *, home=None, compositor=typeset):
+    home = home or Path.cwd()
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for name in ("sit", "read", "examine", "deal", "return"):
+        sub = commands.add_parser(name)
+        sub.add_argument("label")
+        if name == "return":
+            sub.add_argument("destination")
+        if name in ("sit", "return"):
+            sub.add_argument("--score", type=Path, help="visitor's score, fixed before play")
+            sub.add_argument("--seats", nargs=3, help="three different seats for this sitting")
+        if name == "read":
+            sub.add_argument("--fourth", action="store_true", help="print the completed reconstruction")
+        if name == "deal":
+            sub.add_argument("--beats", type=int, help="interrupt after this many more placements")
+    args = parser.parse_args(argv)
+    try:
+        label = args.label
+        if args.action == "read":
+            print(reading(home, label, args.fourth, compositor))
+        elif args.action == "examine":
+            print(describe(examination(home, label)))
+        elif args.action == "deal":
+            print(play(home, label, args.beats))
+        else:
+            score = read(args.score) if args.score else None
+            parent = label if args.action == "return" else None
+            pair = returned(home, parent) if parent else None
+            print(edition(home, args.destination if parent else label, compositor,
+                          parent=parent, manuscript=pair, score=score, readers=args.seats))
+    except (OSError, ValueError, KeyError) as e:
+        parser.error(str(e))
+
+
+if __name__ == "__main__":
+    main()

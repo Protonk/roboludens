@@ -20,6 +20,7 @@ class Edition(unittest.TestCase):
             shelf = edition(home, "Three", str.encode)
             vault = source/"sets"/"Three"
             record = json.loads((vault/"deal.json").read_text())
+            self.assertNotIn("visitor", record)
             self.assertEqual(record["covers"], deal(PAGE, ACCOUNTS[0]))
             self.assertCountEqual(record["covers"].values(), READERS)
             self.assertCountEqual([p.name for p in shelf.iterdir()], [c+".pdf" for c in COVERS])
