@@ -1,12 +1,18 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from experiments.press.joins import inventory
+from experiments.ring.__main__ import DEMO, main
 from experiments.ring.game import Game, window
 from experiments.ring.player import Player, Readout, SIZE, bit, dot, hear, tick, trace
+from instruments.ring import probe, run
 
 
-PAGE = "I take the key. I take the train. I take the ring. I take the fall."
+PAGE = DEMO
 
 
 class Ring(unittest.TestCase):
@@ -146,3 +152,66 @@ class Encounter(unittest.TestCase):
             self.assertEqual(game.page.cursor, full.page.cursor)
             self.assertNotEqual(game, full)
         self.assertEqual(Game.open("Once only.").step().result, "no cut")
+
+
+class Replay(unittest.TestCase):
+    def test_visible_agreement_can_be_broken_by_the_readout_alone(self):
+        original = Game.open(PAGE)
+        result = probe(original, 1, 1, 128)
+        self.assertEqual(result["restored"], 9)
+        self.assertEqual(result["only_readouts_differ"], 10)
+        self.assertEqual(result["different_action"], (53, "exchange", "stand"))
+        self.assertEqual(result["different_paper"], 53)
+        self.assertEqual(original, Game.open(PAGE))
+        self.assertEqual(probe(original, 1, 1, 8), {})
+        self.assertEqual(probe(original, 1, 1, 128, hold=True), {})
+        self.assertEqual(probe(original, 1, 1, 128, learn=False)["same_state"], 10)
+        self.assertEqual(probe(original, 1, 1, 128, skip_fit=10)["same_state"], 10)
+        self.assertEqual(probe(original, 1, 1, 128, skip_fit=11)["different_paper"], 53)
+
+    def test_score_against_always_accept_on_the_same_offers(self):
+        report = run(Game.open(PAGE), 128)
+        self.assertEqual(report["scored"], 19)
+        self.assertEqual(report["always_yes"], 9)
+        self.assertEqual(report["right"], 9)
+        self.assertEqual(run(Game.open(PAGE), 128, learn=False)["scored"], 0)
+
+    def test_cli_resumes_separately_from_the_printed_words(self):
+        with TemporaryDirectory() as folder:
+            home = Path(folder)
+            state = str(home / "turn.json")
+            text = home / "input.txt"
+            text.write_text(PAGE)
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()) as err:
+                main(["--text", str(text), "--save", state, "--beats", "10", "--watch"])
+                self.assertEqual(json.loads(err.getvalue())["stop"], 10)
+            with redirect_stdout(StringIO()) as out:
+                main(["--resume", state, "--beats", "118"])
+            self.assertEqual(out.getvalue(), Game.open(PAGE).play(128).page.paper()[0]+"\n")
+            with redirect_stdout(StringIO()) as out:
+                main(["--probe", "Gambler", "1"])
+            self.assertEqual(json.loads(out.getvalue())["different_paper"], 53)
+
+    def test_three_blind_pages_leave_the_receipt_and_its_balance_alone(self):
+        with TemporaryDirectory() as folder:
+            home = Path(folder)
+            ledger = home / ".press/quotations/Pilot/II"
+            ledger.mkdir(parents=True)
+            receipt = json.dumps({"remaining": 99, "page": Game.open(PAGE).page.record()})
+            (ledger/"001.json").write_text(receipt)
+            args = ["--receipt", "Pilot", "II", "001", "--print", "Trial"]
+            with redirect_stdout(StringIO()) as out:
+                main(args, home=home, compositor=str.encode)
+            self.assertEqual(len(out.getvalue().splitlines()), 3)
+            vault = home / ".press/ring/Trial"
+            key = json.loads((vault/"deal.json").read_text())
+            self.assertEqual(set(key["covers"].values()), {"play", "hold", "fixed"})
+            for cover, name in key["covers"].items():
+                game = Game.resume(json.loads((vault/(name+".json")).read_text()))
+                printed = home / "output/pdf/Ring/Trial" / (cover+".pdf")
+                self.assertEqual(printed.read_text(), game.page.paper()[0])
+                self.assertEqual(game.page.beat, 128)
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                main(args, home=home, compositor=str.encode)
+            self.assertEqual(list(ledger.iterdir()), [ledger/"001.json"])
+            self.assertEqual((ledger/"001.json").read_text(), receipt)
