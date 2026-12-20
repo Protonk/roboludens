@@ -81,16 +81,20 @@ class Game:
         choices = [last] if len(self.loose) == 1 else following
         return any(self.joins[key] > int(key == join) for key in choices)
 
+    def compare(self, seat, incumbent, other):
+        a, b = self.pieces[incumbent], self.pieces[other]
+        knobs = a.sign + b.sign
+        machine = "A" if a.sounds[seat] == b.sounds[seat] else "B"
+        line = Line("other", knobs, dial(machine, knobs))
+        self.bits[seat], wager = answer(self.bits[seat], line)
+        return wager
+
     def choose(self, seat, candidates):
         # The loose strips are in lexical order, viewed from opposite ends.
         # Each challenger stakes the first knob of the player's wager.
         incumbent = candidates[0]
         for other in candidates[1:]:
-            a, b = self.pieces[incumbent], self.pieces[other]
-            knobs = a.sign + b.sign
-            machine = "A" if a.sounds[seat] == b.sounds[seat] else "B"
-            line = Line("other", knobs, dial(machine, knobs))
-            self.bits[seat], wager = answer(self.bits[seat], line)
+            wager = self.compare(seat, incumbent, other)
             if wager and wager.knobs[0] == "+":
                 incumbent = other
         return incumbent

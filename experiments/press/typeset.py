@@ -15,6 +15,8 @@ MEASURE = WIDTH - 2*MARGIN
 SIZE, LEADING = 11.75, 16.25
 INDENT = 14
 ROMAN, ITALIC = "Book", "BookItalic"
+UNKNOWN = "⁇"  # A literal SentencePiece reading.
+SYMBOL = "BookSymbol"
 
 
 def register():
@@ -29,10 +31,28 @@ def register():
         pdfmetrics.registerFont(face)
 
 
+def register_unknown():
+    for name in ("/System/Library/Fonts/Apple Symbols.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if Path(name).exists():
+            face = TTFont(SYMBOL, name)
+            if ord(UNKNOWN) in face.face.charWidths:
+                pdfmetrics.registerFont(face)
+                return
+    raise ValueError("A font with a double question mark is needed for this impression.")
+
+
+def width(word):
+    if UNKNOWN not in word:
+        return pdfmetrics.stringWidth(word, ROMAN, SIZE)
+    return sum(pdfmetrics.stringWidth(c, SYMBOL if c == UNKNOWN else ROMAN, SIZE) for c in word)
+
+
 def lines(paragraph, indent):
     """Choose the breaks for the whole paragraph, allowing a little shrink."""
     words = paragraph.split()
-    widths = [pdfmetrics.stringWidth(w, ROMAN, SIZE) for w in words]
+    widths = [width(w) for w in words]
     space = pdfmetrics.stringWidth(" ", ROMAN, SIZE)
     n = len(words)
     costs = [float("inf")] * n + [0]
@@ -85,7 +105,9 @@ def opening(page):
 
 def document(english):
     register()
-    if set(english) - set(map(chr, pdfmetrics.getFont(ROMAN).face.charWidths)) - {"\n"}:
+    if UNKNOWN in english:
+        register_unknown()
+    if set(english) - set(map(chr, pdfmetrics.getFont(ROMAN).face.charWidths)) - {"\n", UNKNOWN}:
         raise ValueError("The typeface lacks a character in the manuscript.")
     output = BytesIO()
     page = Canvas(output, pagesize=(WIDTH, HEIGHT), invariant=1)
@@ -110,7 +132,19 @@ def body(page, english, y):
                 take = 0
             for indent, line, extra in para[:take]:
                 page.setFont(ROMAN, SIZE)
-                page.drawString(MARGIN+indent, y, line, wordSpace=extra)
+                if UNKNOWN in line:
+                    text = page.beginText(MARGIN+indent, y)
+                    text.setWordSpace(extra)
+                    for i, part in enumerate(line.split(UNKNOWN)):
+                        if i:
+                            text.setFont(SYMBOL, SIZE)
+                            text.textOut(UNKNOWN)
+                        text.setFont(ROMAN, SIZE)
+                        text.textOut(part)
+                    text.setWordSpace(0)
+                    page.drawText(text)
+                else:
+                    page.drawString(MARGIN+indent, y, line, wordSpace=extra)
                 y -= LEADING
             para = para[take:]
             if para:

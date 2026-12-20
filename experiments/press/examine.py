@@ -38,8 +38,21 @@ def reader(tapes):
 
 def information(tapes, width=32):
     """Equal weight per impression. A window that doesn't fit has no reading."""
-    if width < 1:
-        raise ValueError("Read at least one word.")
+    if width < 1 or len(tapes) != 3:
+        raise ValueError("Give three tapes and read at least one word.")
+    # The language journeys can change the length of the manuscript.
+    # Each impression still contributes one third of the mass.
+    if len(set(map(len, tapes))) > 1:
+        counts = [len(tape)-width+1 for tape in tapes]
+        if min(counts) < 1:
+            return None
+        mass = Counter()
+        parts = []
+        for tape, n in zip(tapes, counts):
+            windows = Counter(tape[i:i+width] for i in range(n))
+            parts.append({w: k/n for w, k in windows.items()})
+            mass.update(parts[-1])
+        return fsum(p * log2(3*p/mass[w]) for part in parts for w, p in part.items()) / 3
     count = len(tapes[0])-width+1
     if count < 1:
         return None

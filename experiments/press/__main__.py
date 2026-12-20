@@ -1,10 +1,14 @@
-"""Sit, read, examine, deal, return."""
+"""Sit, read, examine, deal, return, anneal, quote, circuit."""
 import argparse
 import json
 from pathlib import Path
 
+from experiments.press.circuit import circuit
 from experiments.press.edition import COVERS, check_label, edition, examination, table
 from experiments.press.press import read, write_new
+from experiments.press.pulls import pull
+from experiments.press.quotations import quote
+from experiments.press.relay import readings
 from experiments.press.strips import Game
 from instruments.joins import first_break
 
@@ -91,16 +95,26 @@ def main(argv=None, *, home=None, compositor=typeset):
     home = home or Path.cwd()
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("sit", "read", "examine", "deal", "return"):
+    for name in ("sit", "read", "examine", "deal", "return", "anneal", "quote", "circuit"):
         sub = commands.add_parser(name)
         sub.add_argument("label")
-        if name == "return":
+        if name in ("quote", "circuit"):
+            sub.add_argument("cover", choices=COVERS)
+            sub.add_argument("first", help="first verbatim quotation")
+            sub.add_argument("second", help="second verbatim quotation")
+        if name == "circuit":
+            sub.add_argument("--reverse", action="store_true", help="let the English-first circuit speak first")
+        if name in ("return", "anneal"):
             sub.add_argument("destination")
+        if name == "anneal":
+            sub.add_argument("--at", type=int, help="back one opening refusal, counting from one. Omit to resume")
+            sub.add_argument("--beats", type=int, help="further beats before printing (default one per word)")
         if name in ("sit", "return"):
             sub.add_argument("--score", type=Path, help="visitor's score, fixed before play")
             sub.add_argument("--seats", nargs=3, help="three different seats for this sitting")
         if name == "read":
             choice = sub.add_mutually_exclusive_group()
+            choice.add_argument("--relay", action="store_true", help="print the three English circuit readings")
             choice.add_argument("--fourth", action="store_true", help="print the completed reconstruction")
             choice.add_argument("--proof", action="store_true", help="print a stranded game with loose strips")
         if name == "deal":
@@ -108,7 +122,9 @@ def main(argv=None, *, home=None, compositor=typeset):
     args = parser.parse_args(argv)
     try:
         label = args.label
-        if args.action == "read":
+        if args.action == "read" and args.relay:
+            print("\n".join(map(str, readings(home, label, compositor))))
+        elif args.action == "read":
             print(unfinished(home, label) if args.proof else reading(home, label, args.fourth, compositor))
         elif args.action == "examine":
             cut, game, _, _ = load_game(home, label)
@@ -118,6 +134,13 @@ def main(argv=None, *, home=None, compositor=typeset):
                 print(f"First impossible remainder   {lost}\nLast placement   {len(game.history)}")
         elif args.action == "deal":
             print(play(home, label, args.beats))
+        elif args.action == "anneal":
+            print(pull(home, label, args.destination, compositor, at=args.at, beats=args.beats))
+        elif args.action == "quote":
+            print(quote(home, label, args.cover, args.first, args.second, compositor))
+        elif args.action == "circuit":
+            paths = circuit(home, label, args.cover, args.first, args.second, compositor, reverse=args.reverse)
+            print("\n".join(map(str, paths)))
         else:
             score = read(args.score) if args.score else None
             parent = label if args.action == "return" else None

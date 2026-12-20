@@ -45,6 +45,9 @@ If the players get stuck, `read First --proof` prints the two hands with
 the unplaced strips on separate slips between them. Use `examine First`
 again to find when a complete page first became impossible.
 
+[Annealing](annealing.md) lets play continue from either outcome.
+The press can take three impressions while the game is still going.
+
 ## Three measurements
 
 * **Common strips.** Cut at word boundaries. Each word keeps the space and

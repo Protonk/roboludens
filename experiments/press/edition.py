@@ -48,7 +48,10 @@ def examination(home, label):
     """Earlier editions can be examined without writing into their archives."""
     path = table(home, label) / "cut.json"
     vault = home / ".press" / "sets" / label
-    covers = json.loads(read(vault / "deal.json"))["covers"]
+    record = json.loads(read(vault / "deal.json"))
+    if record.get("slips"):
+        raise ValueError("Loose slips remain. Continue with anneal before dealing a new cut.")
+    covers = record["covers"]
     pages = []
     for cover in COVERS:
         role = covers[cover]

@@ -31,6 +31,10 @@ python3 -m instruments.table
 
 The press never receives these reports.
 
+After a [circuit](../experiments/press/circuits.md), use
+`python3 -m instruments.circuit Second III 001 --controls` to replay
+three receipts from the first one. This spends no credits.
+
 ## Reading the clocks
 
 A match turn consumes a TABANRNG decision and completes a stride, even
