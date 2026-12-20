@@ -212,21 +212,37 @@ class Page:
     def due(self):
         return sorted(self.marks)[self.cursor % len(self.marks)]
 
-    def step(self, *, withhold_cover=False):
-        """Withhold only the partner's wager for this beat, after both updates."""
+    def call(self):
+        """Advance the tape and find a legal meeting before consulting any player."""
         reverse = self.advance() == "T"
         if not self.marks:
             self.marks = fresh(self.lines, self.cursor)
             if not self.marks:
-                return "no cut"
+                return None, []
         at = self.due()
-        cuts = proposal(self.lines, self.marks, at, reverse)
+        return at, proposal(self.lines, self.marks, at, reverse)
+
+    def step(self, *, withhold_cover=False):
+        """Withhold only the partner's wager for this beat, after both updates."""
+        at, cuts = self.call()
+        if at is None:
+            return "no cut"
         return self.consult(at, cuts, withhold_cover=withhold_cover)
+
+    def finish(self, at, cuts, winner=None):
+        """Release the called mark. On an exchange the winner holds the others."""
+        if winner is not None:
+            self.lines, addresses = splice(self.lines, cuts, pinned=at)
+            self.marks = {addresses[p]: winner if p in cuts else v
+                          for p, v in self.marks.items()}
+            at = addresses[at]
+        del self.marks[at]
 
     def consult(self, at, cuts, *, withhold_cover=False):
         """Settle a proposal and release its called mark, even on a refusal."""
         seat = self.marks[at]
         result = "release"
+        winner = None
         if cuts:
             for player in (seat, 1-seat):
                 line = question(self.lines, self.marks, cuts, player)
@@ -234,18 +250,14 @@ class Page:
                 if wager is None or (player != seat and withhold_cover):
                     continue
                 if wager.knobs[0] == "+":
-                    self.lines, addresses = splice(self.lines, cuts, pinned=at)
-                    self.marks = {addresses[p]: player if p in cuts else v
-                                  for p, v in self.marks.items()}
-                    at = addresses[at]
+                    winner = player
                     result = "splice" if len(cuts) == 2 else "exchange"
                 else:
                     result = "stand"
                 if player != seat:
                     result = "cover " + result
                 break
-        # Even on an unchanged page the called address has gone.
-        del self.marks[at]
+        self.finish(at, cuts, winner)
         return result
 
     def play(self, beats):
