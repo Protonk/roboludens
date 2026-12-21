@@ -1,0 +1,43 @@
+{:url "https://www.gutenberg.org/cache/epub/%d/pg%d.txt"
+ :books
+ {:fr
+  [[36910 "Marbot, Mémoires du général baron de Marbot, II"
+    "1ff55258f0ae9f98f8b20abaff8ec20d2de6d9a91e94de7391a7c79d9b943055"]
+   [38734 "Bonnefoux, Mémoires du Baron de Bonnefoux"
+    "f74edc242942a766c177d0d5e66d7c14d32c63771924e14efdcdb1dae388d556"]
+   [30363 "Fezensac, Souvenirs militaires de 1804 à 1814"
+    "bc0903290e41567581d32e24aaa113af748880be10ef6d8d1f3dc1cc565caa93"]
+   [11176 "Bourgogne, Mémoires du sergent Bourgogne"
+    "d43082125a3591fb296a9b754f858cb7615d25c5016d2a63a6acae8bacc1fe8d"]
+   [19972 "Ségur, Histoire de Napoléon et de la Grande-Armée pendant l'année 1812, I"
+    "f46a0ac87f347eef48659917dc013c2a4466a11f041d1ebd5dd7a2561a0d7f44"]
+   [41965 "Thiers, Histoire du Consulat et de l'Empire, V"
+    "0fad40e34282032c76f91c58f534224c3584dc8d94da9dcecd2383cb33e3b9e8"]]
+
+  :en
+  [[9104 "Roosevelt, The Naval War of 1812"
+    "6bf76b94b3f0d42a51289dd0496d999a1814a1ba51707066d33c4f5d6a1ee9b0"]
+   [13529 "Mahan, The Influence of Sea Power Upon History"
+    "03bb95cf2cb8bc31a9fdb9e30173dd9c227b6957309098b8b0628e23e0e2af0a"]
+   [3069 "Doyle, The Great Boer War"
+    "13bd176a25193669722a2047d01b2ae565f07e8ca955082307259bcdbf7b6258"]
+   [4943 "Churchill, The River War"
+    "0176d9305dfc29b7b92adfeaf223ba21d17e2803e5c5259f79a4ba74ee17cf46"]
+   [1068 "Grant, Personal Memoirs, II"
+    "ea1ded05c27917192394d40e6a08aa4419133d36fab1de316d48da935b8eb06a"]
+   [2617 "Sherman, Memoirs, II"
+    "bd6ef6e4a6349b2fed88d193e40ded65dff9cbaa2bc6ee486f48261ed0f40ed4"]]
+
+  :nature
+  [[1228 "Darwin, On the Origin of Species"
+    "362142cb7c6f90850477520cfe2a62fe423ae92ea8eb6d9cd8b30ddb39de60b9"]
+   [1408 "White, The Natural History of Selborne"
+    "e942a9a44399b4639f2579324359128395486fc12313116297b1bc9f3355ff01"]
+   [2440 "Bates, The Naturalist on the River Amazons"
+    "1b9ce2135d9624eea8f27e9a6cd631bf0d9d6df009ae782941c74cf5f03d3c26"]
+   [2530 "Wallace, The Malay Archipelago, I"
+    "d4b343bde8af87ea34810f86d64743f0d75de78617ab12fe95e04157a7efa206"]
+   [2931 "Huxley, Evidence as to Man's Place in Nature"
+    "738fa4cf8b26994174b196fc08cec409425f6dbde0d0cd5c06cb21bd30704e32"]
+   [326 "Muir, Steep Trails"
+    "06f822144a900e355567663e924b125bdd3e017b1f8dce78ebd0216add86d1f2"]]}}

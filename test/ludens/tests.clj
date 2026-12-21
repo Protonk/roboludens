@@ -1,6 +1,7 @@
 (ns ludens.tests
   (:require [clojure.test :refer [deftest is run-tests]]
             [ludens.clock :as clock]
+            [ludens.concordance-test]
             [ludens.continuation-test]
             [ludens.detector :as detector]
             [ludens.game :as game]
@@ -10,6 +11,7 @@
             [ludens.position :as position]
             [ludens.reader :as reader]
             [ludens.save :as save]
+            [ludens.trace-test]
             [ludens.text :as text])
   (:import [clojure.lang ExceptionInfo]
            [java.nio.file Files FileAlreadyExistsException]))
@@ -271,5 +273,6 @@
         (Files/deleteIfExists path)))))
 
 (defn -main [& _]
-  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test 'ludens.neurons-test)]
+  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test
+                                        'ludens.neurons-test 'ludens.concordance-test 'ludens.trace-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

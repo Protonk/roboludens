@@ -12,6 +12,9 @@
 
 (defn cut [pattern s] (vec (re-seq pattern s)))
 
+(defn clauses [s]
+  (str/split (str/replace s #"\r\n?" "\n") #"[.!?;:,…]|\n\h*\n"))
+
 (defn render [pattern s row]
   (let [gaps (str/split s pattern -1)]
     (when-not (= (count gaps) (inc (count row)))

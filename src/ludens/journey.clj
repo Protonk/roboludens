@@ -1,6 +1,7 @@
 (ns ludens.journey
   (:require [clojure.string :as str]
             [ludens.clock :as clock]
+            [ludens.concordance :as concordance]
             [ludens.letters :as letters]
             [ludens.position :as position]
             [ludens.reader :as reader]
@@ -78,22 +79,54 @@
            [(mark clock :receive (:giver delivered) i (words i))]]))
       [clock translated []])))
 
+;; Earlier journeys kept only successful deliveries.
+(defn- old-delivery [{:keys [before witness after] :as answer} dst beat]
+  (let [{[left right] :cue :keys [word answers]} witness]
+    (when-not (and (= dst :en) (string? before) (string? after) (string? word)
+                   (= [word] (keys answers)) (seq (get answers word)))
+      (throw (ex-info "Invalid earlier delivery." {})))
+    (let [phrase (str/join " " (concat left [word] right))]
+      [(str before phrase after) [{:action :deliver :beat beat :phrase phrase}] answer])))
+
+(defn- handover [departure answer dst beat]
+  (cond
+    (string? answer) [answer [] nil]
+    (:witness answer) (old-delivery answer dst beat)
+    (:hearing answer)
+    (let [{:keys [question hearing word phrase before after fallback] :as record}
+          (concordance/delivery (:hearing answer) answer)
+          asked (assoc (select-keys hearing [:shelf :cue :status])
+                       :action :ask :beat beat :question question)]
+      (when-not (or (= :given question)
+                    (= (:cue hearing) (concordance/cue departure question)))
+        (throw (ex-info "The cue disagrees with the departure." {:question question})))
+      (when-not (= record answer)
+        (throw (ex-info "The decision disagrees with the hearing." {})))
+      [(if word (str before phrase after) fallback)
+       (cond-> [asked] word (conj {:action :deliver :beat beat :word word :phrase phrase}))
+       record])
+    :else (throw (ex-info "Expected a paragraph or a recorded consultation." {:dst dst}))))
+
 (defn- paragraph [clock page n {:keys [route early]} translate]
   (loop [clock (assoc clock :parcel nil), words page, steps []
          [[src dst] & more] (partition 2 1 route)]
     (if src
       (let [[hand departure sent] (leave clock words (mod n 2) early)
-            translated (translate departure src dst)]
+            [translated observations consultation]
+            (handover departure (translate departure src dst) dst (:beat hand))]
         (when-not (and (string? translated) (= 1 (count (text/paragraphs translated))))
           (throw (ex-info "Expected one translated paragraph." {:paragraph n :src src :dst dst})))
         (let [[clock arrival received] (arrive hand translated)
-              record {:src src :dst dst :departure departure :hand hand :translated translated
-                      :arrival arrival :events (into sent received)}]
+              events (into sent observations)
+              record (cond-> {:src src :dst dst :departure departure :hand hand
+                              :translated translated :arrival arrival :events (into events received)}
+                       consultation (assoc (if (:witness consultation) :delivery :consultation)
+                                           consultation))]
           (recur clock arrival (conj steps record) more)))
       {:source page :steps steps :position clock})))
 
 (defn journey
-  "Translate takes one actual departure and its two language names."
+  "Translate takes a departure and its two languages. Return text or a recorded consultation."
   [french {:keys [route early] :as path} translate]
   (let [pages (text/paragraphs french)]
     (when-not (and (seq pages) (vector? route) (boolean? early)
@@ -107,7 +140,15 @@
           (let [p (paragraph clock (pages n) n path translate)]
             (recur (:position p) (conj log p))))))))
 
-(defn replay [{:keys [route early log] :as record}]
+(defn verify [record shelves]
+  (doseq [page (:log record), {:keys [consultation delivery]} (:steps page)]
+    (when delivery
+      (throw (ex-info "No shelf was recorded for this earlier delivery." {})))
+    (when consultation
+      (concordance/verify shelves (:hearing consultation))))
+  record)
+
+(defn- replay-record [{:keys [route early log] :as record}]
   (let [source (str/join "\n\n" (map :source log))
         saved (volatile! (mapcat :steps log))
         translate (fn [departure src dst]
@@ -116,10 +157,15 @@
                         (throw (ex-info "Different departure. Supply a new translation."
                                         {:src src :dst dst})))
                       (vswap! saved next)
-                      (:translated leg)))]
+                      (or (:consultation leg) (:delivery leg) (:translated leg))))]
     (when-not (= record (journey source {:route route :early early} translate))
       (throw (ex-info "The handovers disagree." {:route route})))
     (str/join "\n\n" (map #(-> % :steps peek :arrival) log))))
+
+(defn replay
+  "Replay from the record alone, or check the evidence against the named shelves too."
+  ([record] (replay-record record))
+  ([record shelves] (replay-record (verify record shelves))))
 
 (defn entrance [records]
   (let [sources (mapv #(mapv :source (:log %)) records)]

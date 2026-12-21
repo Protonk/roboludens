@@ -1,5 +1,6 @@
 (ns ludens.play
   (:require [ludens.game :refer [players-before step]]
+            [ludens.journey :as journey]
             [ludens.position :as position]
             [ludens.reader :as reader]
             [ludens.text :as text]))
@@ -22,9 +23,17 @@
   ([start] {:start (position/check start) :log [] :end start})
   ([start moves] (reduce then (play start) moves)))
 
-(defn replay
-  "Check every receipt and the exit. Keep even visually identical positions."
-  [{:keys [start log end]}]
+(defn from-journeys
+  "Keep the three crossings with the game, outside the players' position."
+  [records moves]
+  (let [records (vec records)]
+    (assoc (play (journey/entrance records) moves) :journeys records)))
+
+(defn- replay-record
+  [{:keys [start log end journeys] :as game}]
+  (when (and (contains? game :journeys)
+             (not= start (journey/entrance journeys)))
+    (throw (ex-info "The journeys lead to a different table." {})))
   (when-not (vector? log)
     (throw (ex-info "Missing stage log." {})))
   (let [positions
@@ -39,16 +48,34 @@
       (throw (ex-info "The exit disagrees with the replay." {})))
     positions))
 
+(defn replay
+  "Check every receipt and the exit. With shelves, also verify the attached consultations."
+  ([game] (replay-record game))
+  ([game shelves]
+   (when-not (:journeys game)
+     (throw (ex-info "This game has no attached journeys." {})))
+   (doseq [record (:journeys game)] (journey/verify record shelves))
+   (replay-record game)))
+
 (defn at [positions stage]
   (let [i (- stage (:number (first positions)))]
     (or (get positions i)
         (throw (ex-info "Choose a stage in this game." {:stage stage})))))
 
+(defn through
+  "Keep the record up to an absolute stage, including the journeys and earlier exchanges."
+  [game stage]
+  (let [here (at (replay game) stage)]
+    (assoc game :end here :log (subvec (:log game) 0 (- stage (get-in game [:start :number]))))))
+
 (defn variants
   "Replace the move leaving an absolute stage. Play the same continuation in each game."
   ([game stage choices]
    (replay game)
-   (variants (:start game) (mapv :supplies (:log game)) stage choices))
+   (let [games (variants (:start game) (mapv :supplies (:log game)) stage choices)]
+     (if-let [records (:journeys game)]
+       (mapv #(assoc % :journeys records) games)
+       games)))
   ([start plan stage choices]
    (let [moves (vec plan)
          i (- stage (:number start))]

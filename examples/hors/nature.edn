@@ -1,0 +1,25 @@
+{:shelf :nature :editions {326 "06f822144a900e355567663e924b125bdd3e017b1f8dce78ebd0216add86d1f2", 1228 "362142cb7c6f90850477520cfe2a62fe423ae92ea8eb6d9cd8b30ddb39de60b9", 1408 "e942a9a44399b4639f2579324359128395486fc12313116297b1bc9f3355ff01", 2440 "1b9ce2135d9624eea8f27e9a6cd631bf0d9d6df009ae782941c74cf5f03d3c26", 2530 "d4b343bde8af87ea34810f86d64743f0d75de78617ab12fe95e04157a7efa206", 2931 "738fa4cf8b26994174b196fc08cec409425f6dbde0d0cd5c06cb21bd30704e32"}
+ :sizes {1228 155962, 1408 85401, 2440 176271, 2530 113497, 2931 17334, 326 81835}
+ :matches {
+[["hors" "de"] []] {}
+[["est" "hors" "de"] []] {}
+[["est" "hors" "de"] ["pour"]] {}
+[["il" "est" "hors" "de"] ["pour"]] {}
+[["il" "est" "hors" "de"] ["pour" "la"]] {}
+[[] ["hors" "de" "combat"]] {}
+[[] ["de" "combat"]] {}
+[["hors"] ["combat"]] {}
+[["hors" "de" "combat"] []] {}
+[["il" "est" "hors" "de"] ["pour" "nous"]] {}
+[[] ["hors" "de" "prix"]] {}
+[[] ["de" "prix"]] {}
+[["hors"] ["prix"]] {}
+[["hors" "de" "prix"] []] {}
+[["est" "hors" "de"] ["de"]] {}
+[["il" "est" "hors" "de"] ["de"]] {}
+[["il" "est" "hors" "de"] ["de" "revenir"]] {}
+[[] ["hors" "de" "question"]] {}
+[[] ["de" "question"]] {}
+[["hors"] ["question"]] {}
+[["hors" "de" "question"] []] {}
+}}
