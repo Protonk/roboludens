@@ -20,16 +20,25 @@
   (let [bytes (.digest (MessageDigest/getInstance "SHA-256") (.getBytes body "UTF-8"))]
     (format ";; SHA-256 %064x\n" (BigInteger. 1 bytes))))
 
+(defn- write-new! [file ^String text]
+  (io/make-parents file)
+  (Files/write (.toPath (io/file file)) (.getBytes text "UTF-8")
+               (into-array StandardOpenOption [StandardOpenOption/CREATE_NEW]))
+  file)
+
+(defn reading!
+  "Write one whole manuscript from a position to a new text file. Books start at zero."
+  [file here book]
+  (when-not (#{0 1 2} book)
+    (throw (ex-info "Choose book 0, 1 or 2." {:book book})))
+  (write-new! file (nth (position/manuscripts (position/check here)) book)))
+
 (defn save! [file data]
   (let [kind (cond (:route data) :journey (:log data) :game :else :position)
         record {:ludens 3 :kind kind :data (check kind data)}
         body (binding [*print-length* nil *print-level* nil *print-meta* false]
-               (prn-str record))
-        text (str (header body) body)]
-    (io/make-parents file)
-    (Files/write (.toPath (io/file file)) (.getBytes text "UTF-8")
-                 (into-array StandardOpenOption [StandardOpenOption/CREATE_NEW]))
-    file))
+               (prn-str record))]
+    (write-new! file (str (header body) body))))
 
 (defn- read-record [file]
   (let [text (slurp file :encoding "UTF-8")

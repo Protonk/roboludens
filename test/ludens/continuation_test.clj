@@ -6,7 +6,7 @@
             [ludens.reader :as reader]
             [ludens.save :as save])
   (:import [clojure.lang ExceptionInfo]
-           [java.nio.file Files]))
+           [java.nio.file FileAlreadyExistsException Files]))
 
 (def split {:phase :split :echo true})
 (def gang {:phase :gang})
@@ -74,6 +74,21 @@
         file (.resolve path "game.edn")]
     (try (f (.toFile file))
          (finally (Files/deleteIfExists file) (Files/deleteIfExists path)))))
+
+(deftest a-reading-copy
+  (let [books ["At noon.\n\nWe meet." "At dusk.\n\nWhere’s René?" "At noon.\n\nWe meet."]
+        here (position/position "À midi.\n\nOn se retrouve." books)]
+    (with-file
+      (fn [file]
+        (is (thrown? ExceptionInfo (save/reading! file here 3)))
+        (is (thrown? ExceptionInfo (save/reading! file (assoc here :books []) 0)))
+        (is (not (.exists file)))))
+    (doseq [book (range 3)]
+      (with-file
+        (fn [file]
+          (is (= file (save/reading! file here book)))
+          (is (thrown? FileAlreadyExistsException (save/reading! file here 1)))
+          (is (= (books book) (slurp file :encoding "UTF-8"))))))))
 
 (defn- porter [forecast]
   (let [giver (reader/reader 34 -1)

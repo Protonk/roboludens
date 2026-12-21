@@ -4,7 +4,7 @@
                                 onward pages play sit-in substitute then through trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
-            [ludens.save :refer [open-game save!]]
+            [ludens.save :refer [open-game reading! save!]]
             [ludens.text :refer [places]]))
 
 ;; These two readers met at “combat” in a longer game.
@@ -98,4 +98,5 @@
   (onward so-far [split gang])
   (then (intervene here [[[:books 0 0] "at dusk."]]) split)
   (save! "local/return.edn" here)
+  (reading! "output/noon.txt" here 0)
   (manuscripts (:end (play (open-game "local/return.edn") [split gang]))))
