@@ -1,12 +1,8 @@
-__pycache__/
-*.py[cod]
 .DS_Store
 /.cpcache/
-/catch.html
-/.press/
-/output/pdf/
-/output/*.txt
-/tmp/pdfs/
 
 # Personal continuations and manuscripts
 /local/
+/output/
+/tmp/pdfs/
+/.press/
