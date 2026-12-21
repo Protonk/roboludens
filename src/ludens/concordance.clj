@@ -1,11 +1,8 @@
 (ns ludens.concordance
   (:require [clojure.string :as str]
-            [ludens.text :as text])
-  (:import [java.text Normalizer Normalizer$Form]
-           [java.util Locale]))
+            [ludens.text :as text]))
 
-(defn words [s]
-  (text/cut text/words (.toLowerCase (Normalizer/normalize s Normalizer$Form/NFC) Locale/ROOT)))
+(defn words [s] (text/cue-words s))
 
 (defn cover
   "Remove a word by its zero-based place. Keep the words on each side."

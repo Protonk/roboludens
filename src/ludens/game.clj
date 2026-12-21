@@ -80,7 +80,7 @@
                             witnesses)]
           (if (seq hits) [k hits] (recur (inc k))))))))
 
-(defn- repay [game n loan pages hits k {:keys [order forget]} event]
+(defn- repay [game n loan pages hits k {:keys [order order-on forget]} event]
   (let [{:keys [pair features reply]} loan
         [restored home word] (letters/restore (get-in game [:french n]) loan)
         seat (:giver home)
@@ -92,7 +92,8 @@
                forgotten (update-in [:clock :players seat] reader/forget features reply)
                (and features (not forget))
                (update-in [:kept seat] reader/add-receipt features reply))
-        [game taken] (if (and forgotten order (or (= order :walk) (seq hits)))
+        [game taken] (if (and order (or forgotten (= :return order-on))
+                              (or (= order :walk) (seq hits)))
                        (exchange/take-order game n seat pages hits k order)
                        [game nil])]
     [game (cond-> (assoc event :action :return :pair home :forgotten forgotten
@@ -125,11 +126,11 @@
       [(-> game (assoc-in [:source n] revised) (assoc-in [:french n] revised) position/check)
        {:place place :from (words place) :to word}])))
 
-(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment order
+(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment order order-on
                              witnesses target substitute] :as move}]
   (let [allowed (case phase
                   :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment}
-                  :gang  #{:phase :order :forget :witnesses :target}
+                  :gang  #{:phase :order :order-on :forget :witnesses :target}
                   (throw (ex-info "Choose a split or a gang." {:phase phase})))
         changes (into {} alter-echo)
         target (when target (text/paragraphs target))]
@@ -147,6 +148,7 @@
                    (every? #(and (nat-int? %) (< % size))
                            (concat skip-fit skip-appointment (keys changes)))
                    (or (nil? order) (#{:walk :turn :sign} order))
+                   (or (not (contains? move :order-on)) (and order (#{:forget :return} order-on)))
                    (every? #{0 1 2} witnesses)
                    (or (nil? target) (= size (count target))))
       (throw (ex-info "Invalid instruction for this stage." {:move move})))

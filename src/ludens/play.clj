@@ -112,14 +112,18 @@
            [:rotate (:starts move) (:width move) (:direction move) (set turns)])
     (:changed order) [:swap (:book order) (:place order)]))
 
-(defn- separation [histories dates project]
-  (let [same? (fn [stage] (apply = (map #(project (at % stage)) histories)))
-        apart (drop-while same? dates)]
-    [(first apart) (first (filter same? (rest apart)))]))
+(defn- separations [histories dates project]
+  (let [same? (fn [stage] (apply = (map #(project (at % stage)) histories)))]
+    (loop [dates dates, spans []]
+      (if-let [apart (seq (drop-while same? dates))]
+        (let [together (drop-while (complement same?) apart)]
+          (recur together (conj spans [(first apart) (first together)])))
+        (not-empty spans)))))
 
 (defn latency
-  "Compare aligned games. Positions and pages have stage numbers. Visits have
-  [stage left, paragraph] as in hearing and view. Nil means unseen by the end."
+  "Compare aligned games. Each span in :pages-apart or :positions-apart gives
+  [first different stage, first equal stage]. Nil means unseen by the end.
+  Visits have [stage left, paragraph] as in hearing and view."
   [games]
   (let [spans (mapv #(vector (get-in % [:start :number]) (count (:log %))
                              (count (get-in % [:start :source]))) games)]
@@ -128,15 +132,16 @@
     (let [[start n size] (first spans)
           histories (mapv replay games)
           dates (range start (inc (+ start n)))
-          [positions together] (separation histories dates identity)
-          [pages same-pages] (separation histories dates :books)
+          positions (separations histories dates identity)
+          pages (separations histories dates :books)
           visit (fn [f]
                   (first (for [i (range n) p (range size)
                                :when (not (apply = (map #(f (get-in % [:log i :events p])) games)))]
                            [(+ start i) p])))]
       {:through (+ start n)
-       :positions-differ positions :positions-reunite together
-       :pages-differ pages :pages-reunite same-pages
+       :positions-differ (ffirst positions) :positions-reunite (second (first positions))
+       :pages-differ (ffirst pages) :pages-reunite (second (first pages))
+       :positions-apart positions :pages-apart pages
        :events-differ (visit identity)
        :forecasts-differ (visit #(get-in % [:proposal :forecast]))
        :offers-differ (visit #(get-in % [:proposal :yes]))
@@ -163,7 +168,9 @@
         move (get-in game [:log (- stage (get-in game [:start :number])) :supplies])
         players (players-before here move paragraph)]
     (merge {:action action :paragraph paragraph :readers (mapv reader/votes players)}
-           (select-keys event [:substitution])
+           (select-keys event [:substitution :forgotten :order :appointment])
+           (when (:order move)
+             {:requested (:order move) :order-on (:order-on move :forget)})
            (when (= action :lend)
              (assoc (reader/view (players seat) (text/tail word 3) (deliveries event))
                     :seat seat :word word :reply (:reply event))))))

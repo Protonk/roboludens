@@ -1,5 +1,7 @@
 (ns ludens.text
-  (:require [clojure.string :as str]))
+  (:require [clojure.string :as str])
+  (:import [java.text Normalizer Normalizer$Form]
+           [java.util Locale]))
 
 (def words #"[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*")
 (def letters #"[\p{L}\p{Nl}\p{No}]+")
@@ -11,6 +13,16 @@
        vec))
 
 (defn cut [pattern s] (vec (re-seq pattern s)))
+
+(defn nfc [s] (Normalizer/normalize s Normalizer$Form/NFC))
+(defn cue-words [s] (cut words (.toLowerCase (nfc s) Locale/ROOT)))
+
+(defn places
+  "Compare zero-based places for substitution, book exchanges and concordance gaps."
+  [^String s]
+  {:substitute (cut letters s) :book (cut words s) :gap (cue-words s)
+   :code-points (mapv #(format "U+%04X" %) (.toArray (.codePoints s)))
+   :nfc (nfc s)})
 
 (defn clauses [s]
   (str/split (str/replace s #"\r\n?" "\n") #"[.!?;:,…]|\n\h*\n"))

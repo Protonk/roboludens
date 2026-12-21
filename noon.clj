@@ -1,10 +1,11 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
             [ludens.play :refer [at at-dates comparison controlled hearing latency
-                                pages play substitute then trial variants view]]
+                                pages play substitute then through trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
-            [ludens.save :refer [open-game save!]]))
+            [ludens.save :refer [open-game save!]]
+            [ludens.text :refer [places]]))
 
 ;; These two readers met at “combat” in a longer game.
 (defn at-noon [options]
@@ -74,6 +75,9 @@
     (prn :bigrams (readings 2 rows))))
 
 (comment
+  (:pages-apart (latency (through-25 false)))
+  (places "Il n’est pas hors de combat.")
+  (places "re\u0302ver")
   (def phrase (-> (play start) (then split) (then gang)))
   (view phrase 0 0)
   (latency (variants (second (through-25 true)) 11
@@ -89,5 +93,6 @@
   (readings 2 (apply mapv vector stage-6))
   (bits 2 (at-dates (histories 1) 0 [1 2 3]))
   (def here (at (histories 1) 2))
+  (def so-far (through (games 1) 2))
   (save! "local/return.edn" here)
   (manuscripts (:end (play (open-game "local/return.edn") [split gang]))))

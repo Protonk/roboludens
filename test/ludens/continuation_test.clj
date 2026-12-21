@@ -160,6 +160,32 @@
                  (save/save! file other)
                  (is (= other (save/open-game file)))))))
 
+(deftest an-order-on-return
+  (let [start (position/position "combat savoir." (repeat 3 "at noon.") {:next [[0 0]]})
+        walk (assoc gang :order :walk :order-on :return)
+        game #(play/play start [%1 %2])
+        forget (game split walk)
+        keep (game split (assoc walk :forget false))
+        skip (game (assoc split :skip-fit [0]) walk)
+        order #(get-in % [:log 1 :events 0 :order])]
+    (is (some? (order forget)))
+    (is (= (order forget) (order keep) (order skip)))
+    (is (= (:end forget) (:end skip)))
+    (is (not= (:end forget) (:end keep)))
+    (is (= (:end forget) (:end (game split (dissoc walk :order-on)))))
+    (is (nil? (order (game split (assoc walk :order-on :forget :forget false)))))
+    (is (nil? (order (game (assoc split :skip-fit [0]) (dissoc walk :order-on)))))
+    (doseq [rule [:turn :sign]]
+      (let [move (assoc walk :order rule :forget false)
+            miss (assoc move :witnesses [])
+            later (play/play start [split miss miss])]
+        (is (some? (order (game split move))))
+        (is (= [:lend :wait :return] (mapv #(get-in % [:events 0 :action]) (:log later))))
+        (is (nil? (get-in later [:log 2 :events 0 :order])))))
+    (is (thrown? ExceptionInfo (game split (assoc walk :order-on :never))))
+    (is (thrown? ExceptionInfo (game split (dissoc walk :order))))
+    (with-file (fn [file] (save/save! file keep) (is (= keep (save/open-game file)))))))
+
 (deftest two-loans-to-one-reader
   (let [start (position/position "combat savoir.\n\ncombat savoir."
                                  (repeat 3 "at noon.\n\nat noon.") {:next [[0 0] [0 0]]})

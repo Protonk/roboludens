@@ -20,6 +20,7 @@
 (binding [*out* (java.io.StringWriter.)]
   (load-file "examples/appointment.clj")
   (load-file "examples/catch.clj")
+  (load-file "examples/orders.clj")
   (load-file "examples/watch.clj"))
 
 (deftest the-strip
@@ -62,6 +63,32 @@
     (is (= (:fast (reader/hear (reader/reader 32 -1) "sé"))
            (get-in q [:clock :players 0 :fast])))
     (is (= reader/blank-fit (get-in q [:clock :players 0 :readout])))))
+
+(deftest counting-places
+  (let [sentence (text/places "Il n’est pas hors de combat.")
+        word (text/places "re\u0302ver")]
+    (is (= ["de" "combat" "combat"] (mapv #(get-in sentence [% 5]) [:substitute :book :gap])))
+    (is (= ["re" "ver"] (:substitute word)))
+    (is (= ["rêver"] (:gap word)))
+    (is (= "rêver" (:nfc word)))
+    (is (= "U+0302" (get-in word [:code-points 2])))
+    (is (= ["U+10428"] (:code-points (text/places "𐐨"))))))
+
+(deftest recurring-differences
+  (let [times (mapv play/latency [orders/ordinary orders/both orders/neither])
+        kept (noon/through-25 false)]
+    (is (= [2 9 27] (mapv :pages-differ times)))
+    (is (= [27 24 38] (mapv :pages-reunite times)))
+    (is (= [[2 6] [25 nil]] (:pages-apart (play/latency kept))))
+    (is (= [[1 nil]] (:positions-apart (play/latency kept))))
+    (doseq [games [orders/ordinary orders/both orders/neither kept]]
+      (let [{:keys [through pages-apart]} (play/latency games)
+            hs (mapv play/replay games)]
+        (is (= (for [n (range (inc through)) :when (not (apply = (play/pages hs n)))] n)
+               (mapcat (fn [[a b]] (range a (or b (inc through)))) pages-apart)))))
+    (let [late (mapv #(play/play (play/at (play/replay %) 23)
+                                 (map :supplies (drop 23 (:log %)))) kept)]
+      (is (= [[25 nil]] (:pages-apart (play/latency late)))))))
 
 (deftest forget-in-any-order
   (let [receipts (mapv (fn [n] [(reader/features (reader/reader (mod (* 17 n) 256)
