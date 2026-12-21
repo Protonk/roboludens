@@ -20,7 +20,7 @@
 (binding [*out* (java.io.StringWriter.)]
   (load-file "examples/appointment.clj")
   (load-file "examples/catch.clj")
-  (load-file "examples/nyem.clj")
+  (load-file "examples/place.clj")
   (load-file "examples/orders.clj")
   (load-file "examples/watch.clj"))
 
@@ -39,6 +39,30 @@
     (doseq [game edited]
       (is (= "reste" (get-in game [:log 0 :events 2 :substitution :to])))
       (is (= (:end game) (last (play/replay game)))))))
+
+(deftest one-more-turn
+  (let [[ordinary held last-word] place/games
+        [a b c] place/histories
+        question (place/occasions "Will you hold my place?")
+        answer (place/occasions "I'll be right back.")
+        stages #(mapv (fn [hits] (mapv :stage hits)) %)
+        single (play/variants ordinary 56 (mapv #(play/hold nyem/gang [0 0 %] 1) (range 5)))]
+    (is (= ordinary place/game))
+    (is (not= ordinary last-word))
+    (is (= a c))
+    (is (= [a b b a a] (mapv play/replay single)))
+    (is (= (play/through ordinary 56) (play/through held 56)))
+    (let [released (play/through held 57)
+          tail (drop (count (:log released)) (:log ordinary))]
+      (is (= (play/onward released (map :supplies tail)) held)))
+    (is (= [[56] [56 57] [56]] (stages question)))
+    (is (= [[80 81 82 83] [] [80 81 82 83]] (stages answer)))
+    (doseq [hits [question answer]]
+      (is (apply = (map :origins (apply concat hits))))
+      (is (= #{0 1 2} (set (map first (:origins (ffirst hits)))))))
+    (is (apply = (map #(dissoc (play/at % 57) :books) place/histories)))
+    (is (= [0 1 0] (mapv #(get-in (play/view % 62 0) [:appointment 1]) place/games)))
+    (is (= [972 971 972] (mapv #(get-in (play/at % 81) [:clock :beat]) place/histories)))))
 
 (deftest the-strip
   (is (= 65536 (count @clock/strip)))
@@ -297,7 +321,7 @@
   (let [path (Files/createTempDirectory "ludens" (make-array java.nio.file.attribute.FileAttribute 0))
         file (.toFile (.resolve path "handover.edn"))]
     (try
-      (doseq [x [(noon/games 1) (watch/journeys 0) (play/at (noon/histories 1) 4)]]
+      (doseq [x [(noon/games 1) (place/games 1) (watch/journeys 0) (play/at (noon/histories 1) 4)]]
         (save/save! file x)
         (is (= x (save/open-game file)))
         (is (thrown? FileAlreadyExistsException (save/save! file x)))

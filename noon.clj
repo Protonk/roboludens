@@ -1,6 +1,6 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
-            [ludens.play :refer [at at-dates comparison controlled hearing intervene latency
+            [ludens.play :refer [at at-dates comparison controlled hearing hold intervene latency
                                 onward pages play sit-in substitute then through trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
@@ -80,6 +80,7 @@
   (places "re\u0302ver")
   (def phrase (-> (play start) (then split) (then gang)))
   (view phrase 0 0)
+  (view (then (play start) (hold split [0 0 1] 1)) 0 0)
   (latency (variants (second (through-25 true)) 11
                      [{:phase :gang :forget true} {:phase :gang :forget false}]))
   (def counted (through-25 (at-noon {:twice :feedback}) false))

@@ -22,6 +22,8 @@ Save `(through game stage)` to pass along the earlier exchanges as well as the p
 `./play -i examples/nyem.clj -r` leaves [three tables](examples/nyem.clj) open.
 Enter `(in-ns 'nyem)` and try `(show (deal clear clear))`.
 
+`./play examples/place.clj` holds [a question](examples/place.clj) for one more turn.
+
 ## Earlier openings
 
 | | |
