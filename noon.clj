@@ -1,7 +1,7 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
             [ludens.play :refer [at at-dates comparison controlled hearing intervene latency
-                                onward pages play substitute then through trial variants view]]
+                                onward pages play sit-in substitute then through trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
             [ludens.save :refer [open-game save!]]

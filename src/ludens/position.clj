@@ -11,6 +11,9 @@
   (for [{:keys [pair features reply]} loans :when features]
     [(- 1 (:giver pair)) features reply]))
 
+(defn unsettled? [position seat]
+  (boolean (some #(= seat (first %)) (receipts (:loans position)))))
+
 (defn- check-fits [{:keys [clock loans kept number]}]
   (let [base (mapv #(or (get kept %) (reader/empty-fit (get-in clock [:players %]))) [0 1])
         expected (reduce (fn [fits [seat x y]]

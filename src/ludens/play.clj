@@ -28,12 +28,27 @@
                                (vector? (first %)) (seq (first %))) changes))
     (throw (ex-info "Give a vector of paths and replacement values." {})))
   (let [revise (fn [here [path value]]
-                 (when-not (contains? (get-in here (pop path)) (peek path))
-                   (throw (ex-info "Choose an existing place in the position." {:path path})))
-                 (assoc-in here path value))]
+                 (cond
+                   ;; The first or last practiced reader can bring or take this ledger.
+                   (= [:kept] path) (if (nil? value) (dissoc here :kept) (assoc here :kept value))
+                   (contains? (get-in here (pop path)) (peek path)) (assoc-in here path value)
+                   :else (throw (ex-info "Choose an existing place in the position." {:path path}))))]
     (assoc (play (reduce revise before changes))
            :intervention {:before before :changes changes
                           :stage (:number before) :beat (get-in before [:clock :beat])})))
+
+(defn sit-in
+  "Take a seat with your own memory. The outgoing reader must have settled its fitted loans."
+  [here seat guest]
+  (when-not (and (#{0 1} seat) (reader/reader? guest))
+    (throw (ex-info "Choose a seat and a reader." {:seat seat})))
+  (when (position/unsettled? here seat)
+    (throw (ex-info "This reader still has a receipt to settle." {:seat seat})))
+  (let [kept (if (= (:readout guest) (reader/empty-fit guest))
+               (not-empty (dissoc (:kept here) seat))
+               (assoc (:kept here) seat (:readout guest)))]
+    (intervene here (cond-> [[[:clock :players seat] guest]]
+                      (not= kept (:kept here)) (conj [[:kept] kept])))))
 
 (defn from-journeys
   "Keep the three crossings with the game, outside the players' position."

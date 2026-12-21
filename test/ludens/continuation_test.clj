@@ -134,6 +134,29 @@
                   (assoc split :nyem [1]) (assoc split :nyem :mistakes)]]
       (is (thrown? ExceptionInfo (game/step agree move))))))
 
+(deftest sitting-in
+  (let [here (porter 0)
+        guest (get-in (porter 1) [:clock :players 0])
+        game (play/sit-in here 0 guest)
+        move (assoc split :nyem :all)
+        lent (play/then game move)
+        other (reader/reader 200 1 {:twice :bias})
+        later (play/sit-in (:end lent) 1 other)]
+    (is (= (porter 1) (:start game)))
+    (is (= here (get-in game [:intervention :before])))
+    (is (= here (:start (play/sit-in (:start game) 0 (reader/reader 34 -1)))))
+    (is (= ["e" :nyem "r"] (play/hearing lent 0 0)))
+    (is (thrown? ExceptionInfo (play/sit-in (:end lent) 0 (reader/reader))))
+    (is (thrown? ExceptionInfo (play/sit-in here 2 other)))
+    (is (thrown? ExceptionInfo (play/sit-in here 0 :absent)))
+    (is (= (:start later) (assoc-in (:end lent) [:clock :players 1] other)))
+    (let [paid (play/onward later [gang gang])]
+      (is (= (:readout guest) (get-in paid [:end :clock :players 0 :readout])))
+      (is (= other (get-in paid [:end :clock :players 1])))
+      (with-file (fn [file]
+                   (save/save! file paid)
+                   (is (= paid (save/open-game file))))))))
+
 (deftest an-edited-ending
   (let [start (position/position "combat savoir." (repeat 3 "at noon."))
         lent (play/play start [split])
