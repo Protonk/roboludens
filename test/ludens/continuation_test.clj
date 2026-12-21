@@ -75,6 +75,43 @@
     (try (f (.toFile file))
          (finally (Files/deleteIfExists file) (Files/deleteIfExists path)))))
 
+(deftest an-edited-ending
+  (let [start (position/position "combat savoir." (repeat 3 "at noon."))
+        lent (play/play start [split])
+        path [:books 0 0]
+        change [[path "why now."]]
+        edited (assoc-in lent (into [:end] path) "why now.")
+        revised (play/intervene (:end lent) change)
+        continued (play/then revised gang)]
+    (is (thrown? ExceptionInfo (play/then edited gang)))
+    (is (thrown? ExceptionInfo (play/onward edited [])))
+    (is (thrown? ExceptionInfo (play/intervene (:end lent) [[[:book 0 0] "why now."]])))
+    (is (= (:end edited) (:start revised)))
+    (is (= {:before (:end lent) :stage 1 :beat 2 :changes change}
+           (:intervention revised)))
+    (is (= (:end continued) (peek (play/replay continued))))
+    (is (= revised (play/through continued 1)))
+    (is (every? #(= (:intervention revised) (:intervention %))
+                (play/variants continued 1 [gang (assoc gang :forget false)])))
+    (is (thrown? ExceptionInfo
+                 (play/replay (assoc-in continued [:intervention :changes 0 1] "other words."))))
+    (with-file (fn [file]
+                 (save/save! file continued)
+                 (is (= continued (save/open-game file)))))))
+
+(deftest changing-a-valid-saved-position
+  (let [start (position/position "combat savoir." (repeat 3 "at noon."))]
+    (with-file
+      (fn [file]
+        (save/save! file start)
+        (let [original (slurp file :encoding "UTF-8")]
+          (spit file (.replace ^String original "at noon." "at dusk.") :encoding "UTF-8")
+          (is (thrown? ExceptionInfo (save/open-game file)))
+          (spit file (second (clojure.string/split-lines original)) :encoding "UTF-8")
+          (is (thrown? ExceptionInfo (save/open-game file)))
+          (spit file (pr-str {:ludens 2 :kind :position :data start}) :encoding "UTF-8")
+          (is (= start (save/open-game file))))))))
+
 (deftest keep-the-appointment
   (let [table #(position/position % (repeat 3 "at noon.") {:next [[1 1]]})
         start (table "«savoir», savoir !")

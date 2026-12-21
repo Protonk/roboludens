@@ -1,5 +1,5 @@
 (ns ring
-  (:require [ludens.play :refer [latency play then variants view]]
+  (:require [ludens.play :refer [latency onward play then variants view]]
             [ludens.position :refer [manuscripts position]]))
 
 (def start
@@ -12,7 +12,7 @@
 (def gang  {:phase :gang :order :walk})
 
 (def opening (-> (play start) (then split) (then gang)))
-(def game (reduce then opening (take 22 (cycle [split gang]))))
+(def game (onward opening (take 22 (cycle [split gang]))))
 
 (doseq [record [opening game]]
   (println "Stage" (:number (:end record)))

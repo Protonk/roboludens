@@ -4,8 +4,9 @@
             [ludens.journey :as journey]
             [ludens.position :as position]
             [ludens.play :as play])
-  (:import [java.io PushbackReader]
-           [java.nio.file Files StandardOpenOption]))
+  (:import [java.io PushbackReader StringReader]
+           [java.nio.file Files StandardOpenOption]
+           [java.security MessageDigest]))
 
 (defn- check [kind data]
   (case kind
@@ -15,25 +16,47 @@
     (throw (ex-info "Unknown kind of record." {:kind kind})))
   data)
 
+(defn- header [^String body]
+  (let [bytes (.digest (MessageDigest/getInstance "SHA-256") (.getBytes body "UTF-8"))]
+    (format ";; SHA-256 %064x\n" (BigInteger. 1 bytes))))
+
 (defn save! [file data]
   (let [kind (cond (:route data) :journey (:log data) :game :else :position)
-        record {:ludens 2 :kind kind :data (check kind data)}
-        text (binding [*print-length* nil *print-level* nil *print-meta* false]
-               (prn-str record))]
+        record {:ludens 3 :kind kind :data (check kind data)}
+        body (binding [*print-length* nil *print-level* nil *print-meta* false]
+               (prn-str record))
+        text (str (header body) body)]
     (io/make-parents file)
     (Files/write (.toPath (io/file file)) (.getBytes text "UTF-8")
                  (into-array StandardOpenOption [StandardOpenOption/CREATE_NEW]))
     file))
 
-(defn open-game [file]
-  (with-open [input (PushbackReader. (io/reader file :encoding "UTF-8"))]
-    (let [{:keys [ludens kind data]} (edn/read input)
-          end (Object.)]
-      (when-not (and (#{1 2} ludens) (identical? end (edn/read {:eof end} input)))
-        (throw (ex-info "Expected one version 1 or 2 record." {})))
-      (check kind (case [ludens kind]
-                    [1 :position] (position/with-prior-fits data)
-                    [1 :game] (-> data
-                                  (update :start position/with-prior-fits)
-                                  (update :end position/with-prior-fits))
-                    data)))))
+(defn- read-record [file]
+  (let [text (slurp file :encoding "UTF-8")
+        split (inc (.indexOf ^String text "\n"))
+        stamped (.startsWith ^String text ";; SHA-256 ")]
+    (when (and stamped (not= (subs text 0 split) (header (subs text split))))
+      (throw (ex-info "The saved text has changed." {:file file})))
+    (with-open [input (PushbackReader. (StringReader. text))]
+      (let [{:keys [ludens kind data]} (edn/read input)
+            end (Object.)]
+        (when-not (and (if stamped (= ludens 3) (#{1 2} ludens))
+                       (identical? end (edn/read {:eof end} input)))
+          (throw (ex-info "Expected one saved record with its original header." {})))
+        [kind (case [ludens kind]
+                [1 :position] (position/with-prior-fits data)
+                [1 :game] (-> data
+                              (update :start position/with-prior-fits)
+                              (update :end position/with-prior-fits))
+                data)]))))
+
+(defn open-game
+  "Read a position, game or journey. Supply shelves to check the consultations too."
+  ([file] (apply check (read-record file)))
+  ([file shelves]
+   (let [[kind data] (read-record file)]
+     (case kind
+       :game (play/replay data shelves)
+       :journey (journey/replay data shelves)
+       (throw (ex-info "Choose a journey or a game with journeys." {:kind kind})))
+     data)))

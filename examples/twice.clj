@@ -1,12 +1,12 @@
 (ns twice
-  (:require [ludens.play :refer [replay then]]))
+  (:require [ludens.play :refer [onward replay]]))
 
 (binding [*out* (java.io.StringWriter.)] (load-file "noon.clj"))
 
 (def through 96)
 
 (defn play-on [game]
-  (reduce then game (take (- through 25) (cycle [noon/gang noon/split]))))
+  (onward game (take (- through 25) (cycle [noon/gang noon/split]))))
 
 (println "At 25, followed through" through)
 

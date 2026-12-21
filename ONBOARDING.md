@@ -15,6 +15,10 @@ with different memories. Append three saved journey paths to use your own.
 
 [The neurons](src/ludens/neurons.clj) · [One vote at a time](test/ludens/neurons_test.clj) · `./play test`
 
+`./play examples/hors.clj` follows [two copies of a word](examples/hors.clj).
+`./play examples/orders.clj` varies [who walks on the first return](examples/orders.clj).
+Save `(through game stage)` to pass along the earlier exchanges as well as the position.
+
 ## Earlier openings
 
 | | |

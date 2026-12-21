@@ -4,8 +4,10 @@
             [ludens.journey :as journey]
             [ludens.play :as play]
             [ludens.position :refer [manuscripts]]
+            [ludens.save :as save]
             [ludens.trace :as trace])
-  (:import [clojure.lang ExceptionInfo]))
+  (:import [clojure.lang ExceptionInfo]
+           [java.nio.file Files]))
 
 (binding [*out* (java.io.StringWriter.)] (load-file "examples/hors.clj"))
 
@@ -139,4 +141,13 @@
     (is (thrown? ExceptionInfo (play/replay tampered hors/shelves)))
     (is (= (play/through hors/game 21)
            (reduce play/then game (take 8 (drop 13 hors/moves)))))
-    (is (= [1 0 4] (get-in (peek (trace/trace game)) [:origins 1 0 4])))))
+    (is (= [1 0 4] (get-in (peek (trace/trace game)) [:origins 1 0 4])))
+    (let [dir (Files/createTempDirectory "hors" (make-array java.nio.file.attribute.FileAttribute 0))
+          path (.resolve dir "game.edn")
+          file (.toFile path)]
+      (try
+        (save/save! file game)
+        (is (= game (save/open-game file hors/shelves)))
+        (is (thrown? ExceptionInfo (save/open-game file (dissoc hors/shelves :en))))
+        (is (= hors/game (play/onward (save/open-game file) (drop 13 hors/moves))))
+        (finally (Files/deleteIfExists path) (Files/deleteIfExists dir))))))

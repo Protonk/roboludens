@@ -1,7 +1,7 @@
 (ns noon
   (:require [ludens.detector :refer [bits readings]]
-            [ludens.play :refer [at at-dates comparison controlled hearing latency
-                                pages play substitute then through trial variants view]]
+            [ludens.play :refer [at at-dates comparison controlled hearing intervene latency
+                                onward pages play substitute then through trial variants view]]
             [ludens.position :refer [manuscripts position]]
             [ludens.reader :refer [reader]]
             [ludens.save :refer [open-game save!]]
@@ -94,5 +94,7 @@
   (bits 2 (at-dates (histories 1) 0 [1 2 3]))
   (def here (at (histories 1) 2))
   (def so-far (through (games 1) 2))
+  (onward so-far [split gang])
+  (then (intervene here [[[:books 0 0] "at dusk."]]) split)
   (save! "local/return.edn" here)
   (manuscripts (:end (play (open-game "local/return.edn") [split gang]))))

@@ -10,18 +10,30 @@
   [move paragraph place word]
   (assoc move :substitute [paragraph place word]))
 
-(defn then
-  "Play one more move, keeping the earlier record."
-  [{:keys [end log] :as game} move]
-  (when-not (and end (vector? log))
-    (throw (ex-info "Begin a game with (play position)." {})))
+(defn- append-move [{:keys [end log] :as game} move]
   (let [move (cond-> move (sequential? (:witnesses move)) (update :witnesses vec))
         [there events] (step end move)]
     (assoc game :log (conj log {:supplies move :events events}) :end there)))
 
 (defn play
   ([start] {:start (position/check start) :log [] :end start})
-  ([start moves] (reduce then (play start) moves)))
+  ([start moves] (reduce append-move (play start) moves)))
+
+(defn intervene
+  "Begin a new record at a position. Supply [[path value] ...] together, before the next move."
+  [before changes]
+  (position/check before)
+  (when-not (and (vector? changes) (seq changes)
+                 (every? #(and (vector? %) (= 2 (count %))
+                               (vector? (first %)) (seq (first %))) changes))
+    (throw (ex-info "Give a vector of paths and replacement values." {})))
+  (let [revise (fn [here [path value]]
+                 (when-not (contains? (get-in here (pop path)) (peek path))
+                   (throw (ex-info "Choose an existing place in the position." {:path path})))
+                 (assoc-in here path value))]
+    (assoc (play (reduce revise before changes))
+           :intervention {:before before :changes changes
+                          :stage (:number before) :beat (get-in before [:clock :beat])})))
 
 (defn from-journeys
   "Keep the three crossings with the game, outside the players' position."
@@ -30,7 +42,11 @@
     (assoc (play (journey/entrance records) moves) :journeys records)))
 
 (defn- replay-record
-  [{:keys [start log end journeys] :as game}]
+  [{:keys [start log end journeys intervention] :as game}]
+  (when (contains? game :intervention)
+    (let [revised (intervene (:before intervention) (:changes intervention))]
+      (when-not (and (= start (:start revised)) (= intervention (:intervention revised)))
+        (throw (ex-info "The intervention disagrees with the starting position." {})))))
   (when (and (contains? game :journeys)
              (not= start (journey/entrance journeys)))
     (throw (ex-info "The journeys lead to a different table." {})))
@@ -57,6 +73,17 @@
    (doseq [record (:journeys game)] (journey/verify record shelves))
    (replay-record game)))
 
+(defn onward
+  "Check the existing game once, then play a continuation."
+  [game moves]
+  (replay game)
+  (reduce append-move game moves))
+
+(defn then
+  "Check the record and play one more move."
+  [game move]
+  (onward game [move]))
+
 (defn at [positions stage]
   (let [i (- stage (:number (first positions)))]
     (or (get positions i)
@@ -72,10 +99,9 @@
   "Replace the move leaving an absolute stage. Play the same continuation in each game."
   ([game stage choices]
    (replay game)
-   (let [games (variants (:start game) (mapv :supplies (:log game)) stage choices)]
-     (if-let [records (:journeys game)]
-       (mapv #(assoc % :journeys records) games)
-       games)))
+   (let [games (variants (:start game) (mapv :supplies (:log game)) stage choices)
+         earlier (select-keys game [:journeys :intervention])]
+     (mapv #(merge % earlier) games)))
   ([start plan stage choices]
    (let [moves (vec plan)
          i (- stage (:number start))]
@@ -83,7 +109,7 @@
        (throw (ex-info "Choose an existing move and at least two alternatives." {:stage stage})))
      (let [prefix (play start (subvec moves 0 i))
            tail (subvec moves (inc i))]
-       (mapv #(reduce then (then prefix %) tail) choices)))))
+       (mapv #(reduce append-move (append-move prefix %) tail) choices)))))
 
 (defn- check-openings [openings]
   (let [changes (mapv :alter-echo openings)
