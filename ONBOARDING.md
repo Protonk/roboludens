@@ -19,6 +19,9 @@ with different memories. Append three saved journey paths to use your own.
 `./play examples/orders.clj` varies [who walks on the first return](examples/orders.clj).
 Save `(through game stage)` to pass along the earlier exchanges as well as the position.
 
+`./play -i examples/nyem.clj -r` leaves [three tables](examples/nyem.clj) open.
+Enter `(in-ns 'nyem)` and try `(show (deal clear clear))`.
+
 ## Earlier openings
 
 | | |

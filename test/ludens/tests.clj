@@ -20,8 +20,25 @@
 (binding [*out* (java.io.StringWriter.)]
   (load-file "examples/appointment.clj")
   (load-file "examples/catch.clj")
+  (load-file "examples/nyem.clj")
   (load-file "examples/orders.clj")
   (load-file "examples/watch.clj"))
+
+(deftest three-tables
+  (let [games nyem/games
+        before (mapv :start games)
+        without-guest #(update-in % [:clock :players] assoc nyem/seat nil)
+        first-call #(get-in % [:log 0 :events 0])
+        edited (nyem/deal (play/substitute nyem/brief 2 1 "reste"))]
+    (is (apply = (map #(update (without-guest %) :kept dissoc nyem/seat) before)))
+    (is (= 3 (count (distinct before))))
+    (is (= [[:nyem] [:nyem] [:nyem]] (mapv #(play/hearing % 24 0) games)))
+    (is (= [true true false] (mapv #(get-in (first-call %) [:reply :yes]) games)))
+    (is (apply = (map #(:proposal (first-call %)) games)))
+    (is (= [[:yes] [:yes] [:no]] (mapv #(play/hearing % 24 0) (nyem/deal nyem/clear nyem/clear))))
+    (doseq [game edited]
+      (is (= "reste" (get-in game [:log 0 :events 2 :substitution :to])))
+      (is (= (:end game) (last (play/replay game)))))))
 
 (deftest the-strip
   (is (= 65536 (count @clock/strip)))
