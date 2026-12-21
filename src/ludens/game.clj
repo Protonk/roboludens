@@ -10,13 +10,15 @@
   ([game] (tick game 1))
   ([game n] (update game :clock clock/advance (:tape game) n)))
 
-(defn- lend [game n words seat i {:keys [carry echo changes skip-fit]}]
+(defn- lend [game n words seat i {:keys [carry echo changes skip-fit nyem]}]
   (let [number (inc (get-in game [:clock :issued]))
         word (words i)
         pair (letters/pair number word seat i)
         players (get-in game [:clock :players])
         before (when carry (mapv :slow players))
         [giver offer] (reader/listen (players seat) (text/tail word 3) :offer)
+        brief? (and (or (= :all nyem) (contains? nyem n))
+                    (not (zero? (:forecast offer))))
         x (when-not (contains? skip-fit n) (reader/features giver))
         [words loose] (letters/give words pair)
         j (letters/partner words i seat)
@@ -26,9 +28,11 @@
         other (- 1 seat)
         receiver (reader/observe (players other) (:yes offer))
         [receiver reply] (reader/listen receiver (text/tail (words j) 3) :reply)
-        y (reader/sign (:yes reply))
+        ;; The reply moves the books. The giver learns and forgets what it heard.
+        heard (if brief? (assoc reply :token :nyem :yes (pos? (:forecast offer))) reply)
+        y (reader/sign (:yes heard))
         timing (if echo (get changes n :ordinary) :mute)
-        arrivals (reader/arrivals (get-in game [:clock :beat]) (:letters pair) offer reply timing)
+        arrivals (reader/arrivals (get-in game [:clock :beat]) (:letters pair) offer heard timing)
         giver (-> (cond-> giver x (reader/learn x y))
                   (reader/receive arrivals))
         loan {:pair held :origin i :features x :reply y :exposed 0}
@@ -41,7 +45,7 @@
         [game move] (exchange/rotate game n i offer reply before)]
     [game (cond-> {:action :lend :seat seat :word word :received (words j)
                    :loan loan :proposal offer :reply reply :move move}
-            (not= :mute timing) (assoc :arrivals arrivals))]))
+            (or brief? (not= :mute timing)) (assoc :arrivals arrivals))]))
 
 (defn- split [game n move]
   (let [game (tick game)
@@ -126,10 +130,10 @@
       [(-> game (assoc-in [:source n] revised) (assoc-in [:french n] revised) position/check)
        {:place place :from (words place) :to word}])))
 
-(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment order order-on
+(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment nyem order order-on
                              witnesses target substitute] :as move}]
   (let [allowed (case phase
-                  :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment}
+                  :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment :nyem}
                   :gang  #{:phase :order :order-on :forget :witnesses :target}
                   (throw (ex-info "Choose a split or a gang." {:phase phase})))
         changes (into {} alter-echo)
@@ -142,6 +146,8 @@
                        (and (vector? substitute) (= 3 (count substitute))
                             (nat-int? (first substitute)) (< (first substitute) size)))
                    (every? boolean? (vals (select-keys move [:echo :carry :forget])))
+                   (or (not (contains? move :nyem)) (= :all nyem)
+                       (and (vector? nyem) (every? #(and (nat-int? %) (< % size)) nyem)))
                    (or (empty? changes) echo)
                    (= (count changes) (count alter-echo))
                    (every? #{:mute :reply-first :reply-last} (vals changes))
@@ -154,6 +160,7 @@
       (throw (ex-info "Invalid instruction for this stage." {:move move})))
     (merge {:witnesses [0 1 2] :forget true} move
            {:changes changes :target target :skip-fit (set skip-fit)
+            :nyem (if (= :all nyem) :all (set nyem))
             :skip-appointment (set skip-appointment)})))
 
 (defn- visit-through [position move stop]

@@ -183,7 +183,8 @@
   (or arrivals (when reply [{:beat beat :reply (:yes reply)}])))
 
 (defn hearing [game stage paragraph]
-  (mapv (fn [{:keys [letter reply]}] (or letter (if reply :yes :no)))
+  "The tokens in arrival order. Use view for the answer the reader took from each."
+  (mapv (fn [{:keys [letter token reply]}] (or letter token (if reply :yes :no)))
         (deliveries (visit game stage paragraph))))
 
 (defn view

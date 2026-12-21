@@ -62,7 +62,7 @@
   (let [pair (vec (text/characters letters))
         missed (mapv (fn [i] {:beat beat :letter (pair i) :offset i})
                      (range (dec (:heard offer)) (dec (:heard reply))))
-        answer {:beat beat :reply (:yes reply)}
+        answer (assoc (select-keys reply [:token]) :beat beat :reply (:yes reply))
         n (count missed)]
     (case timing
       :mute        [answer]

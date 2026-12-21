@@ -75,6 +75,65 @@
     (try (f (.toFile file))
          (finally (Files/deleteIfExists file) (Files/deleteIfExists path)))))
 
+(defn- porter [forecast]
+  (let [giver (reader/reader 34 -1)
+        x (reader/features (first (reader/listen giver "ter" :offer)))]
+    (position/position "porter mot."
+                       ["Meet me by the other door."
+                        "Please wait for me right here."
+                        "I will come back for you."]
+                       {:players [(if (zero? forecast) giver (reader/learn giver x forecast))
+                                  (reader/reader)]
+                        :next [[0 0]]})))
+
+(deftest a-reply-in-the-middle
+  (let [brief (assoc split :nyem :all)
+        here (porter 1)
+        games (play/trial here (mapv #(assoc % :nyem [0]) openings) [])
+        ordinary (play/play here [split])
+        record (play/play here [brief])
+        event #(get-in % [:log 0 :events 0])
+        e (event record)]
+    (is (= [[:nyem "e" "r"] ["e" :nyem "r"] ["e" "r" :nyem]]
+           (mapv #(play/hearing % 0 0) games)))
+    (is (= (event (second games)) e))
+    (is (= {:token :nyem :reply true :beat 2} (get-in e [:arrivals 1])))
+    (is (false? (get-in e [:reply :yes])))
+    (is (= 1 (get-in e [:loan :reply])))
+    (is (= (:move (event ordinary)) (:move e)))
+    (is (= (get-in ordinary [:end :books]) (get-in record [:end :books])))
+    (is (not= (get-in ordinary [:end :clock :players 0 :readout])
+              (get-in record [:end :clock :players 0 :readout])))
+    (let [v (play/view record 0 0)]
+      (is (false? (get-in v [:reply :yes])))
+      (is (true? (get-in v [:arrivals 1 :reply]))))
+    (let [paid (play/onward record [gang gang])]
+      (is (nil? (get-in paid [:end :loans 0])))
+      (is (= (get-in here [:clock :players 0 :readout])
+             (get-in paid [:end :clock :players 0 :readout]))))
+    (with-file (fn [file]
+                 (save/save! file record)
+                 (is (= (play/then record gang) (play/then (save/open-game file) gang)))))
+    (is (thrown? ExceptionInfo
+                 (play/replay (update-in record [:log 0 :events 0 :arrivals 1] dissoc :token))))))
+
+(deftest speaking-before-knowing
+  (let [brief (assoc split :nyem :all)
+        agree (porter -1)
+        plain (play/play agree [split])
+        answered (play/play agree [brief])]
+    (is (= (game/step (porter 0) split) (game/step (porter 0) brief)))
+    (is (= (game/step agree split) (game/step agree (assoc split :nyem []))))
+    (is (= (:end plain) (:end answered)))
+    (is (= ["e" :nyem "r"] (play/hearing answered 0 0)))
+    (is (= ["e" :no "r"] (play/hearing plain 0 0)))
+    (is (false? (get-in answered [:log 0 :events 0 :arrivals 1 :reply])))
+    (doseq [move [{:phase :split :nyem :all} (assoc brief :alter-echo [[0 :mute]])]]
+      (is (= [:nyem] (play/hearing (play/play agree [move]) 0 0))))
+    (doseq [move [(assoc gang :nyem :all) (assoc split :nyem nil)
+                  (assoc split :nyem [1]) (assoc split :nyem :mistakes)]]
+      (is (thrown? ExceptionInfo (game/step agree move))))))
+
 (deftest an-edited-ending
   (let [start (position/position "combat savoir." (repeat 3 "at noon."))
         lent (play/play start [split])
