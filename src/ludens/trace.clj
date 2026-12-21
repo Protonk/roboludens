@@ -13,8 +13,8 @@
   (cond
     move (let [rows (mapv #(% paragraph) books)]
            (mapv #(assoc %1 paragraph %2) books (exchange/rotate-rows rows move)))
-    (:changed order) (update-in books [(:book order) paragraph]
-                                exchange/swap-neighbors (:place order))
+    (exchange/swaps? order) (update-in books [(:book order) paragraph]
+                                       exchange/swap-neighbors (:place order))
     :else books))
 
 (defn trace

@@ -1,5 +1,6 @@
 (ns ludens.play
-  (:require [ludens.game :refer [players-before step]]
+  (:require [ludens.exchange :as exchange]
+            [ludens.game :refer [players-before step]]
             [ludens.journey :as journey]
             [ludens.position :as position]
             [ludens.reader :as reader]
@@ -9,6 +10,12 @@
   "Change one French word just before the move visits its paragraph. Both indices start at zero."
   [move paragraph place word]
   (assoc move :substitute [paragraph place word]))
+
+(defn hold
+  "Keep this many copies in place from [book paragraph word] for one move.
+  The readers still hear, learn and pass the turn. Indices start at zero."
+  [move at width]
+  (assoc move :hold {:at at :width width}))
 
 (defn- append-move [{:keys [end log] :as game} move]
   (let [move (cond-> move (sequential? (:witnesses move)) (update :witnesses vec))
@@ -150,8 +157,8 @@
   (cond
     move (let [turns (for [{:keys [book reversed distinct]} (:carried move)
                            :when (and reversed distinct)] book)]
-           [:rotate (:starts move) (:width move) (:direction move) (set turns)])
-    (:changed order) [:swap (:book order) (:place order)]))
+           [:rotate (:starts move) (:width move) (:direction move) (set turns) (:fixed move)])
+    (exchange/swaps? order) [:swap (:book order) (:place order)]))
 
 (defn- separations [histories dates project]
   (let [same? (fn [stage] (apply = (map #(project (at % stage)) histories)))]
@@ -210,7 +217,7 @@
         move (get-in game [:log (- stage (get-in game [:start :number])) :supplies])
         players (players-before here move paragraph)]
     (merge {:action action :paragraph paragraph :readers (mapv reader/votes players)}
-           (select-keys event [:substitution :forgotten :order :appointment])
+           (select-keys event [:substitution :forgotten :order :appointment :hold :move])
            (when (:order move)
              {:requested (:order move) :order-on (:order-on move :forget)})
            (when (= action :lend)

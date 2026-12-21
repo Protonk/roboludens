@@ -10,7 +10,7 @@
   ([game] (tick game 1))
   ([game n] (update game :clock clock/advance (:tape game) n)))
 
-(defn- lend [game n words seat i {:keys [carry echo changes skip-fit nyem]}]
+(defn- lend [game n words seat i {:keys [carry echo changes skip-fit nyem hold]}]
   (let [number (inc (get-in game [:clock :issued]))
         word (words i)
         pair (letters/pair number word seat i)
@@ -42,7 +42,7 @@
                  (assoc-in [:loans n] loan)
                  (assoc-in [:next n] nil)
                  (update-in [:french n] #(text/render text/letters % words)))
-        [game move] (exchange/rotate game n i offer reply before)]
+        [game move] (exchange/rotate game n i offer reply before hold)]
     [game (cond-> {:action :lend :seat seat :word word :received (words j)
                    :loan loan :proposal offer :reply reply :move move}
             (or brief? (not= :mute timing)) (assoc :arrivals arrivals))]))
@@ -84,7 +84,7 @@
                             witnesses)]
           (if (seq hits) [k hits] (recur (inc k))))))))
 
-(defn- repay [game n loan pages hits k {:keys [order order-on forget]} event]
+(defn- repay [game n loan pages hits k {:keys [order order-on forget hold]} event]
   (let [{:keys [pair features reply]} loan
         [restored home word] (letters/restore (get-in game [:french n]) loan)
         seat (:giver home)
@@ -98,7 +98,7 @@
                (update-in [:kept seat] reader/add-receipt features reply))
         [game taken] (if (and order (or forgotten (= :return order-on))
                               (or (= order :walk) (seq hits)))
-                       (exchange/take-order game n seat pages hits k order)
+                       (exchange/take-order game n seat pages hits k order hold)
                        [game nil])]
     [game (cond-> (assoc event :action :return :pair home :forgotten forgotten
                          :appointment (get-in game [:next n]) :word word)
@@ -130,9 +130,19 @@
       [(-> game (assoc-in [:source n] revised) (assoc-in [:french n] revised) position/check)
        {:place place :from (words place) :to word}])))
 
-(defn- prepare [size {:keys [phase echo alter-echo skip-fit skip-appointment nyem order order-on
-                             witnesses target substitute] :as move}]
-  (let [allowed (case phase
+(defn- check-hold [books hold]
+  (let [at (:at hold), width (:width hold)]
+    (when-not (and (map? hold) (= #{:at :width} (set (keys hold)))
+                   (vector? at) (= 3 (count at)) (every? nat-int? at) (pos-int? width)
+                   (let [[b n k] at]
+                     (and (< b (count books)) (< n (count (books b)))
+                          (<= k (- (count (text/cut text/words (get-in books [b n]))) width)))))
+      (throw (ex-info "Choose a span of words in one book and paragraph." {:hold hold})))))
+
+(defn- prepare [books {:keys [phase echo alter-echo skip-fit skip-appointment nyem order order-on
+                              witnesses target substitute] :as move}]
+  (let [size (count (first books))
+        allowed (case phase
                   :split #{:phase :echo :carry :alter-echo :skip-fit :skip-appointment :nyem}
                   :gang  #{:phase :order :order-on :forget :witnesses :target}
                   (throw (ex-info "Choose a split or a gang." {:phase phase})))
@@ -141,7 +151,8 @@
     ;; Hit order breaks ties. Equal sets can visit the books in different orders.
     (when (and (contains? move :witnesses) (not (sequential? witnesses)))
       (throw (ex-info "Give the witnesses in order, for example [2 1 0]." {:move move})))
-    (when-not (and (every? (conj allowed :substitute) (keys move))
+    (when (contains? move :hold) (check-hold books (:hold move)))
+    (when-not (and (every? (conj allowed :substitute :hold) (keys move))
                    (or (not (contains? move :substitute))
                        (and (vector? substitute) (= 3 (count substitute))
                             (nat-int? (first substitute)) (< (first substitute) size)))
@@ -164,17 +175,20 @@
             :skip-appointment (set skip-appointment)})))
 
 (defn- visit-through [position move stop]
-  (let [size (count (:source position))
-        instruction (prepare size move)
+  (let [instruction (prepare (:books position) move)
         [paragraph place word] (:substitute instruction)
+        held-paragraph (get-in instruction [:hold :at 1])
+        ordinary (dissoc instruction :hold)
         visit (case (:phase move) :split split :gang gang)]
     (loop [game position, n 0, events []]
       (if (= n stop)
         [game events]
         (let [start (get-in game [:clock :beat])
               [game change] (if (= n paragraph) (change-word game n place word) [game nil])
-              [game event] (visit game n instruction)
+              move (if (= n held-paragraph) instruction ordinary)
+              [game event] (visit game n move)
               event (cond-> (assoc event :paragraph n :start start :beat (get-in game [:clock :beat]))
+                      (:hold move) (assoc :hold (:hold move))
                       change (assoc :substitution change))]
           (recur game (inc n) (conj events event)))))))
 
