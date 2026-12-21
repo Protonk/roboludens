@@ -1,5 +1,7 @@
 # Working on a game
 
+When someone asks you to take over, look for a move in `local/next.md`.
+
 - Keep a position with everything the next player needs to continue.
 - If two positions print the same page, keep both.
 - When introducing a rule, leave a way to play without it.

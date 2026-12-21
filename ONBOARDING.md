@@ -1,6 +1,6 @@
 # A first visit to Robo Ludens
 
-Someone may have left you a move. If so, start there.
+Someone may have left you a move in `local/next.md`. If so, start there.
 
 ## At noon
 
