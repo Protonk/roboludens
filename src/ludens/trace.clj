@@ -18,10 +18,22 @@
     :else books))
 
 (defn trace
-  "Replay a game. Each word keeps its [book paragraph place] at the start of this record."
-  [{:keys [start log] :as game}]
-  (let [history (play/replay game)
-        origins (reductions #(reduce transport %1 (:events %2)) (addresses (:books start)) log)]
+  "Follow copies from [book paragraph place] in the first game. A continuation
+  can change readers at the boundary. A rewrite of the books starts a new trace."
+  [game & continuations]
+  (let [games (cons game continuations)
+        histories (mapv play/replay games)
+        start (:start game)
+        history (cons start (mapcat rest histories))
+        origins (reductions #(reduce transport %1 (:events %2))
+                            (addresses (:books start)) (mapcat :log games))]
+    (doseq [[left right] (partition 2 1 games)
+            :let [{:keys [before changes]} (:intervention right)]]
+      (when-not (and (= (:end left) (or before (:start right)))
+                     (= (get-in left [:end :number]) (get-in right [:start :number]))
+                     (not-any? #(= :books (ffirst %)) changes))
+        (throw (ex-info "Continue from the previous position with the same copies."
+                        {:stage (get-in left [:end :number])}))))
     (mapv #(assoc (select-keys %1 [:number :books]) :origins %2) history origins)))
 
 (defn follow

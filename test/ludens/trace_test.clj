@@ -90,6 +90,25 @@
     (is (= [2 0] (:exchanges-differ (play/latency [plain held]))))
     (is (= 3 (:pages-differ (play/latency [plain held]))))))
 
+(deftest the-copies-outlast-the-reader
+  (let [split {:phase :split :carry true}
+        gang {:phase :gang}
+        first-game (play/play (at-the-clock) [split gang gang])
+        here (:end first-game)
+        next-game (play/play here [split])
+        new-reader (play/sit-in here 0 (reader/reader 65 1))
+        after (play/play (:end new-reader) [split])
+        joined (trace/trace first-game new-reader after)
+        replaced (play/intervene here [[[:books 0 0] (get-in here [:books 0 0])]])]
+    (is (= (trace/trace (play/then first-game split)) (trace/trace first-game next-game)))
+    (is (= [0 1 2 3 4] (mapv :number joined)))
+    (is (= (trace/trace first-game) (pop joined)))
+    (is (= (trace/trace first-game (play/then new-reader split)) joined))
+    (is (thrown? ExceptionInfo (trace/trace first-game after)))
+    (is (thrown? ExceptionInfo (trace/trace first-game replaced)))
+    (is (thrown? ExceptionInfo (trace/trace first-game (play/intervene here [[[:number] 4]]))))
+    (is (thrown? ExceptionInfo (trace/trace first-game (assoc next-game :end here))))))
+
 (deftest hold-a-copy-among-equals
   (let [p (position/position "combat savoir.\n\nporter mot." (repeat 3 "at at.\n\nat at."))
         split {:phase :split}
