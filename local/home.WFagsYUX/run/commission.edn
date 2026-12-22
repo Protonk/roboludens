@@ -1,0 +1,1 @@
+[{:arrival 10, :offer false, :book 1, :hold-at 34, :book-zero "YOU WILL HOLD MY PLACE?"} {:arrival 10, :offer true, :book 0, :hold-at 34, :book-zero "WILL YOU HOLD MY PLACE?"}]

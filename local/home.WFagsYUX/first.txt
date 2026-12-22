@@ -1,0 +1,18 @@
+Left fits the first reply. Right skips that fit. Books start at zero.
+:a-second-offer [false true]
+:b-slow-at-3 [-1 1]
+:b-next-offer [false true]
+:replace-a [false true] :replace-b [false false]
+:same-position-at-7 true
+:same-pages-through-7 true
+:my-at-7 [[1 0 3] [0 0 3]]
+:read-mine ["YOU WILL HOLD MY PLACE?" "WILL YOU HOLD MY PLACE?"]
+:book-zero-after-hold ["YOU WILL HOLD MY PLACE?" "WILL YOU HOLD MY PLACE?"]
+:same-position-with-ordinary-searches true
+
+Keep the very “my” that came with “place”.
+["Hold your place." "Take my hand." "Keep my word."]
+["Hold my place." "Take my hand." "Keep your word."]
+
+Choose the paragraph after the handoff.
+:paragraphs 4 :histories 16 :identical-positions-through 12 :distinct-answer-lists 16
