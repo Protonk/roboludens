@@ -1,5 +1,6 @@
 (ns ludens.tests
   (:require [clojure.test :refer [deftest is run-tests]]
+            [ludens.agnesi-test]
             [ludens.clock :as clock]
             [ludens.concordance-test]
             [ludens.continuation-test]
@@ -343,7 +344,7 @@
         (Files/deleteIfExists path)))))
 
 (defn -main [& _]
-  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test
+  (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.agnesi-test 'ludens.continuation-test
                                         'ludens.neurons-test 'ludens.halfway-test
                                         'ludens.concordance-test 'ludens.trace-test 'ludens.table-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

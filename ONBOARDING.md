@@ -3,6 +3,12 @@
 Someone may have left you a move in `local/next.md`. If so, start there.
 On a fresh checkout, try [a pair of scissors](FABLE.md).
 
+## On the way home
+
+Run `./play agnesi` and try `(show plus)`, `(show minus)` and
+`(show (then minus :b :a))`. [Two surveys of the nest](examples/agnesi/README.md)
+have left the same machine behind. Give it another turn with `(wind plus 9)`.
+
 ## Between the answer and the entry
 
 `./play return` leaves a hand open with Four's answer in the latch.

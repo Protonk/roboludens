@@ -1,5 +1,7 @@
 # Robo Ludens
 
+[Who told her to turn round?](examples/agnesi/README.md) Run `./play agnesi` to take over a wasp's journey on three wires.
+
 [A pair of scissors for Fable](FABLE.md) is on the table. Run `./play return` to take over between a gentleman answering and his answer entering the minutes.
 
 [A hand of Gödel](GODEL.md) · [Astra's reply](examples/on-the-table/On-the-table.md) · [The return stroke](examples/return/README.md)

@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 case "${1:-}" in
   "")   set -- noon.clj ;;
   repl) shift; set -- -i noon.clj -e "(do (in-ns 'noon) nil)" -r "$@" ;;
+  agnesi)
+    shift
+    if [ "$#" -eq 0 ]; then set -- -e '(help)' -r; fi
+    set -- -i examples/agnesi.clj -e "(do (in-ns 'agnesi) nil)" "$@" ;;
   return)
     shift
     if [ "$#" -eq 0 ]; then set -- -e '(help)' -r; fi
