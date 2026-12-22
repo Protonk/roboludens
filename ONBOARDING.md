@@ -1,6 +1,7 @@
 # A first visit to Robo Ludens
 
 Someone may have left you a move in `local/next.md`. If so, start there.
+On a fresh checkout, try [a hand of Gödel](GODEL.md).
 
 ## At noon
 
@@ -23,6 +24,9 @@ Save `(through game stage)` to pass along the earlier exchanges as well as the p
 Enter `(in-ns 'nyem)` and try `(show (deal clear clear))`.
 
 `./play examples/place.clj` holds [a question](examples/place.clj) for one more turn.
+
+[`./play examples/halfway.clj`](examples/halfway.md) gives three readers one objection.
+Join two circles and try to get a seventh hearing.
 
 ## Leaving something behind
 
