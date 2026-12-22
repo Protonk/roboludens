@@ -1,0 +1,32 @@
+:after :playing-at-64 [0 0 0 0 0 0 0 0 0 32 0 0 0 0 0 0]
+:before :playing-at-64 [0 0 0 0 0 32 0 24 0 0 0 0 0 14 0 11]
+:plain {21 32, 0 32}
+:one {:still-playing 64}
+:both {0 32, 21 32}
+:round {:still-playing 32, 0 32}
+[:usual :usual] {3 32, 2 32}
+[:once :usual] {:still-playing 64}
+[:usual :once] {:still-playing 64}
+[:once :once] {0 32, 21 32}
+[:always :usual] {9 32, 6 32}
+"left" [0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2] "!.."
+:exact-return 196608
+"right" [0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2 0 1 2] "!.."
+:exact-return 196608
+"joined" [0 3 4 1 2 5 3 4 0 5 1 2 3 4 0 1 5 2 3 4 5] "......"
+"turned" [0 1 2 3 4 5 0 1 2 3 4 5 0 1 2 3 4 5 0 1 2 3 4 5] "!....."
+:exact-return 196608
+"round" [0 3 4 1 2 5 0 3 4 1 2 5 0 3 4 1 2 5 0 3 4 1 2 5] "!..!.."
+:exact-return 196608
+"two-silences" [0 3 4 1 2 5 0 3 4 1 2 5 0 3 4 1 2 5 0 3 4 1 2 5] "!..!.."
+:exact-return 196608
+"one-space" [5 0 1 2 3 4 5 0 1 2 3 4 5 0 1 2 3 4 5 0 1 2 3 4] ".....!"
+:exact-return 196608
+:omission {:row 0, :count 42572, :start 53420, :agree 1066, :rule 8}
+:omission {:row 1, :count 2911, :start 56863, :agree 8231, :rule 11}
+:omission {:row 2, :count 2911, :start 56819, :agree 8269, :rule 13}
+:omission {:row 3, :count 17142, :start 56860, :agree 8231, :rule 1}
+:pulse 9 :before :stopped true
+:pulse 9 :after :stopped false
+:pulse :coupled :before :stopped false
+:pulse :coupled :after :stopped false

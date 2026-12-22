@@ -5,6 +5,7 @@
             [ludens.continuation-test]
             [ludens.detector :as detector]
             [ludens.game :as game]
+            [ludens.halfway-test]
             [ludens.journey :as journey]
             [ludens.neurons-test]
             [ludens.play :as play]
@@ -342,5 +343,6 @@
 
 (defn -main [& _]
   (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test
-                                        'ludens.neurons-test 'ludens.concordance-test 'ludens.trace-test)]
+                                        'ludens.neurons-test 'ludens.halfway-test
+                                        'ludens.concordance-test 'ludens.trace-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

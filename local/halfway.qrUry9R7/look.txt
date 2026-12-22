@@ -1,0 +1,43 @@
+:round [[[false false false false false false] [true false false true false false] "!..!.."] [[false false false false false false] [false true false true false false] ".!.!.."] [[false false false true false false] [false true false true false false] ".!..!."] [[false false false true true false] [false true false true false false] ".!...!"] [[false false false true true false] [false false true true false false] "..!..!"] [[false false false true true false] [false false false false false false] "...!.!"] [[false false false true true true] [false false false false false false] "!..!.."]]
+:first [[[false false false] [true false false] "!.."] [[false false false] [false true false] ".!."] [[false true false] [false true false] "..!"] [[false true true] [false true false] "!.."] [[false true true] [true false false] ".!."] [[false false true] [true false false] "..!"] [[false false true] [false false true] "!.."]]
+:late {:start {:caller :ends, :timing :before, :phase 0, :tape nil, :chair 0, :votes [false false false], :crossed [true false false], :rule 9}, :log [{:arrivals [[:hear "Hold my place."] [:observe true] [:hear " "] [:offer "my"]], :phase 0, :card \H, :at 0, :output-turned true, :order true, :input-turned true, :old false, :reply {:yes false, :heard 2, :forecast 0}} {:arrivals [[:hear "Take my hand."] [:observe true] [:hear " "] [:offer "my"]], :phase 1, :card \T, :at 1, :output-turned false, :order false, :input-turned true, :old false, :reply {:yes false, :heard 2, :forecast 0}}], :end {:caller :ends, :timing :before, :phase 2, :tape nil, :chair 0, :votes [false false false], :crossed [false false false], :rule 9}, :stopped true}
+:after
+0 {0 8, 1 20, 4 9, 7 2, 3 7, 6 2, 2 14, 5 2}
+1 {0 8, 6 14, 1 16, 5 2, 3 8, 2 16}
+2 {0 8, 1 24, 4 12, 5 2, 3 6, 2 12}
+3 {0 8, 5 9, 1 20, 6 2, 3 7, 2 14, 4 4}
+4 {0 8, 1 20, 2 28, 3 8}
+5 {0 8, 2 32, 1 16, 3 8}
+6 {0 8, 1 24, 2 24, 3 8}
+7 {0 8, 2 28, 1 20, 3 8}
+8 {0 8, 1 20, 4 24, 44 12}
+9 {0 8, :more 32, 1 16, 5 8}
+10 {0 8, 1 24, 4 24, 5 8}
+11 {0 8, 5 24, 1 20, 9 8, 4 4}
+12 {0 8, 1 20, 2 14, 3 11, 5 2, 4 7, 6 2}
+13 {0 8, 2 16, 1 16, 3 12, 7 10, 5 2}
+14 {0 8, 1 24, 2 12, 3 10, 4 8, 5 2}
+15 {0 8, 2 14, 1 20, 3 11, 4 2, 5 7, 7 2}
+:before
+0 {0 8, 1 20, 2 14, 3 11, 4 9, 5 2}
+1 {0 8, 2 16, 1 16, 3 12, 6 10, 5 2}
+2 {0 8, 1 24, 2 12, 3 10, 4 8, 5 2}
+3 {0 8, 2 14, 1 20, 3 11, 6 9, 5 2}
+4 {0 8, 1 20, 4 24, 5 12}
+5 {0 8, :more 32, 1 16, 5 8}
+6 {0 8, 1 24, 4 24, 5 8}
+7 {0 8, :more 24, 1 20, 5 8, 4 4}
+8 {0 8, 1 20, 2 28, 3 8}
+9 {0 8, 2 32, 1 16, 3 8}
+10 {0 8, 1 24, 2 24, 3 8}
+11 {0 8, 2 28, 1 20, 3 8}
+12 {0 8, 1 20, 4 11, 5 4, 3 7, 2 14}
+13 {0 8, :more 14, 1 16, 5 2, 3 8, 2 16}
+14 {0 8, 1 24, 4 12, 5 2, 3 6, 2 12}
+15 {0 8, :more 11, 1 20, 5 2, 3 7, 2 14, 4 2}
+"Elapsed time: 158.382708 msecs"
+true {:caller :ends, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false true], :crossed [false false true], :rule 9} {:caller :ends, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false true], :crossed [false false true], :rule 9}
+"Elapsed time: 127.994708 msecs"
+true {:caller :ends, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false true false true true], :crossed [true false true false true false], :rule 9} {:caller :ends, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false true false true true], :crossed [true false true false true false], :rule 9}
+"Elapsed time: 194.970625 msecs"
+true {:caller :round, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false false true true true], :crossed [false false false false false false], :rule 9} {:caller :round, :timing :after, :phase 6, :tape nil, :chair 0, :votes [false false false true true true], :crossed [false false false false false false], :rule 9}
