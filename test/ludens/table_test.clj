@@ -192,3 +192,36 @@
       (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :shears true})))
       (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :hand 6})))
       (is (thrown? clojure.lang.ExceptionInfo (then held (cut :hand)))))))
+
+(deftest strokes-in-flight
+  (let [[x other] (:pair r/hands)
+        waiting (then x :close)
+        first-in (then x (contact 5))
+        both (then first-in (contact 3))]
+    (is (= #{3 5} (:strokes x) (:strokes waiting)))
+    (is (= (private-record x) (private-record waiting)))
+    (is (nil? (:strokes other)))
+    (is (= #{3} (:strokes first-in)))
+    (is (nil? (:strokes both)))
+    (is (nil? (get-in both [:kit :string])))
+    (is (= (:pending x) (:pending both) (peek (:minutes (then both :close)))))
+    (is (= (:desk x) (:desk both)))
+    (is (= (private-record first-in) (private-record both)))
+    (is (= both (peek (history both))))
+    (is (thrown? clojure.lang.ExceptionInfo (then other (contact 3))))
+    (is (thrown? clojure.lang.ExceptionInfo (then first-in (contact 5))))
+    (is (thrown? clojure.lang.ExceptionInfo (then x (contact 2))))
+    (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:scissors #{3}})))
+    (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :scissors #{6}})))
+    (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :receipt true}))))
+  (doseq [i (range 6)]
+    (let [kit {:string :short :scissors #{i} :receipt true}
+          x (r/deal r/ends kit)
+          swing (contact i)
+          made (then x swing)
+          missed (then x :lift swing)]
+      (is (= [[:tug :string-tugs] [:squeeze]] (take-last 2 (mail x i))))
+      (is (= [[:slack] [:cut :string]] (take-last 2 (mail made i))))
+      (is (= [:slack] (peek (mail missed i))))
+      (is (= :short (get-in missed [:kit :string])))
+      (is (nil? (:strokes (r/deal r/ends (assoc kit :string :loose))))))))

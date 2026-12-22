@@ -19,7 +19,8 @@
    :short-pencil {:carbon true :pencil true :string :short}
    ;; Opus, 22 December 2026. The short string passes through Three's hand.
    :held   {:carbon true :string :short :hand 3}
-   :shears {:carbon true :string :short :hand 3 :shears true}})
+   :shears {:carbon true :string :short :hand 3 :shears true}
+   :pair   {:carbon true :string :short :scissors #{3 5}}})
 
 (defn deal
   "Fit a named kit or your own map at six. Try at most three hearings."
@@ -50,5 +51,8 @@
   (def mislay (move [x] (assoc x :pin nil)))
   (last-move (then here mislay))
   (def another (deal round {:pencil true :string :working}))
+  (def ready (first (:pair hands)))
+  (:strokes ready)
+  (show (then ready (contact 3) (contact 5) :close))
   (save! "local/another.edn" another)
   (open-game "local/another.edn"))

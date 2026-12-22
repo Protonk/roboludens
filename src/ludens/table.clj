@@ -40,6 +40,7 @@
     :play (reduce act x (:moves (second command)))
     :fit (stroke/fit x (second command))
     :cut (stroke/cut x (second command))
+    :contact (stroke/contact x (second command))
     :lift (stroke/lift x)
     :tell (let [[_ seat item] command]
             (when-not (contains? (get-in x [:desk :votes]) seat)
@@ -74,6 +75,10 @@
 
 (defn fit [x kit] (then x [:fit kit]))
 (defn cut [part] [:cut part])
+(defn contact
+  "Let one already launched pair of blades reach the line."
+  [seat] [:contact seat])
+
 (defn tell
   "Send a tagged vector as written. Enclose any other item in [:message item]."
   [seat item] [:tell seat item])

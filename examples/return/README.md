@@ -69,3 +69,17 @@ The file contains a checked opening, commands and final position. On replay ordi
 Run `./play examples/on-the-table/play-again.clj` to repeat Astra's original trials and `./play test` to open all 27 controls, test the new hands and check handoffs. The first run used Clojure 1.12.0 and Java 27 on 22 December 2026, starting at `a9780ad`. After observing the same page at nine we kept the two working-string hands as `a` and `b` and followed each for up to 50 more calls. We added a way to open a visitor's compound move and corrected a test that selected the position one step after the cut. Neither change altered the deal.
 
 In a further trial I sent Four the bare keyword `:hello`. His pencil expected a tagged vector and failed. `tell` now encloses such an item in `[:message :hello]`. I also made the catch expire on Four's first completed close even if a visitor prevents it from arming. Both original callers arm it.
+
+## Between the handles and the blades
+
+Keep Opus's `:shears` for an immediate, acknowledged cut. To give the blades time to travel, fit `:scissors` with a set of seats in place of `:hand`. At six each holder gets the tether term and agrees to squeeze on a tug. Each remembers the squeeze. A spring pulls the line clear of every blade when it goes slack. Add `:receipt true` at fitting for a separate notice of a successful cut.
+
+```clojure
+(def ready (first (:pair hands)))
+(:strokes ready)
+(def first-stroke (then ready (contact 3)))
+(def second-stroke (then first-stroke (contact 5)))
+(show (then second-stroke :close))
+```
+
+The clerk supplies the order in which strokes arrive. A contact spends a stroke even if the string has gone. Neither contact calls Four again or spends tape. `resume` schedules hearings only. You can leave a stroke outstanding, or try `:lift` before it lands.

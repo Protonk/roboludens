@@ -12,29 +12,41 @@
 ;; The string takes up slack only on Four's return of Three's crossing.
 (def tether [:if :string-tugs :seventh 3])
 
+(defn- holders [{:keys [hand scissors]}]
+  (if (some? hand) [hand] (sort scissors)))
+
+(defn- notify-holders [x item]
+  (reduce #(o/tell %1 %2 item) x (holders (:kit x))))
+
+(defn- fits? [{:keys [string hand scissors] :as kit} n]
+  (let [seat? #(and (nat-int? %) (< % n))]
+    (and (map? kit) (seq kit)
+         (every? #{:pencil :carbon :string :hand :shears :scissors :receipt} (keys kit))
+         (every? boolean? (vals (select-keys kit [:pencil :carbon :shears :receipt])))
+         (or (not (contains? kit :string)) (#{:short :working :loose} string))
+         (or (not (contains? kit :hand)) (and string (seat? hand)))
+         (or (not (contains? kit :shears)) (contains? kit :hand))
+         (or (not (contains? kit :scissors))
+             (and string (nil? hand) (set? scissors) (seq scissors) (every? seat? scissors)))
+         (or (not (contains? kit :receipt)) scissors))))
+
 (defn fit [x kit]
   (when-not (and (= 6 (count (:minutes x)) (count (get-in x [:desk :votes])))
                  (:briefed x) (nil? (:pending x)) (nil? (:kit x))
-                 (map? kit) (seq kit)
-                 (every? #{:pencil :carbon :string :hand :shears} (keys kit))
-                 (every? boolean? (vals (select-keys kit [:pencil :carbon :shears])))
-                 (or (not (contains? kit :string)) (#{:short :working :loose} (:string kit)))
-                 (or (not (contains? kit :hand))
-                     (and (:string kit) (nat-int? (:hand kit))
-                          (< (:hand kit) (count (get-in x [:desk :votes])))))
-                 (or (not (contains? kit :shears)) (contains? kit :hand)))
+                 (fits? kit (count (get-in x [:desk :votes]))))
     (throw (ex-info "Fit the instruments after the briefing, before the seventh." {:kit kit})))
   (cond-> (-> x (assoc :kit kit) (o/bench [:fit kit]))
     (or (:carbon kit) (:string kit)) (assoc :catch :waiting)
     (:carbon kit) (o/tell 3 [:signed undertaking])
     (:pencil kit) (o/tell 4 [:pencil-card pencil-card])
     (:pencil kit) (o/tell 3 [:pencil-card pencil-card])
-    (contains? kit :hand) (o/tell (:hand kit) [:tether tether])))
+    (or (:hand kit) (:scissors kit)) (notify-holders [:tether tether])
+    (:scissors kit) (notify-holders [:on-tug :squeeze])))
 
 ;; A taut string that loses its hold is felt as slack, whatever let it go.
 (defn- release [x]
   (if (= :taut (:tension x))
-    (-> x (dissoc :tension) (o/tell (get-in x [:kit :hand]) [:slack]))
+    (-> x (dissoc :tension) (notify-holders [:slack]))
     x))
 
 (defn cut [x part]
@@ -48,14 +60,30 @@
   [x]
   (release (o/act x :lift)))
 
-;; The hand feels a tug once per tension. With shears it cuts at once.
-;; Its own cut needs no further notice. The answer stays in the latch.
+;; Every squeeze launches a stroke. The clock supplies their order of arrival.
+;; A spring draws the string clear of all the blades when tension is lost.
+(defn contact [x seat]
+  (when-not (contains? (:strokes x) seat)
+    (throw (ex-info "That seat has no stroke on the way." {:seat seat})))
+  (let [left (disj (:strokes x) seat)
+        y (-> (if (seq left) (assoc x :strokes left) (dissoc x :strokes))
+              (o/bench [:contact seat]))]
+    (if (and (= :taut (:tension y)) (get-in y [:kit :string]))
+      (cond-> (-> y (update :kit dissoc :string) (o/bench [:cut :string seat]) release)
+        (get-in y [:kit :receipt]) (o/tell seat [:cut :string]))
+      y)))
+
+;; Opus's :shears act immediately on sustained tension. With :scissors every
+;; holder squeezes on the tug, even if the line goes slack before contact.
 (defn- tug [x lasting?]
-  (let [{:keys [hand shears]} (:kit x)]
-    (if (or (nil? hand) (= :taut (:tension x)))
+  (let [{:keys [hand shears scissors]} (:kit x)]
+    (if (or (and (nil? hand) (nil? scissors)) (= :taut (:tension x)))
       x
-      (let [y (o/tell x hand [:tug (second tether)])]
+      (let [y (notify-holders x [:tug (second tether)])]
         (cond
+          scissors (cond-> (-> y (notify-holders [:squeeze])
+                               (assoc :strokes scissors :tension :taut))
+                     (not lasting?) release)
           (not lasting?) y
           shears (-> y (update :kit dissoc :string) (o/bench [:cut :string hand])
                      (o/tell hand [:cut :string]))
