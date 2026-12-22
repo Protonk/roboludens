@@ -1,0 +1,27 @@
+Counts out of four. At seat at 12, held at 22, wire, physical opening, full pair.
+[:astra 0 :early [6 7]] [2 2 2 2 1]
+[:astra 0 :between [6 7]] [4 4 2 2 1]
+[:astra 0 :never [6 7]] [4 2 2 2 1]
+[:astra 1 :early [6 7]] [2 2 2 2 1]
+[:astra 1 :between [6 7]] [4 4 2 2 1]
+[:astra 1 :never [6 7]] [4 2 2 2 1]
+[:mark 0 :early [6 7]] [2 2 2 2 1]
+[:mark 0 :between [6 7]] [4 4 2 4 2]
+[:mark 0 :never [6 7]] [4 2 2 4 2]
+[:verdict 0 :early [6 7]] [2 2 2 2 1]
+[:verdict 0 :between [6 7]] [4 4 4 2 2]
+[:verdict 0 :never [6 7]] [4 2 3 3 2]
+[:account 0 :early [6 7]] [2 1 2 2 2]
+[:account 0 :between [6 7]] [4 2 4 4 4]
+[:account 0 :never [6 7]] [4 1 3 4 3]
+[:account 0 :between [1 8]] [4 2 4 4 4]
+[:account 0 :between [4 7]] [4 2 4 4 4]
+:astra [[[false false] "Take my hand."] [[false true] "Take my hand."] [[true true] "Take my hand."] [[true false] "Take my hand."]]
+:mark [[[false false] "Take my hand."] [[false true] "Take my place."] [[true true] "Take my place."] [[true false] "Take my hand."]]
+:verdict [[[false false] "Take my hand."] [[false true] "Take my place."] [[true true] "Take my hand."] [[true false] "Take my place."]]
+:account [[[false false] "Take my hand."] [[false true] "Take my place."] [[true true] "Hold my place."] [[true false] "Hold my hand."]]
+Execution error (AssertionError) at hold-my-hand/eval1795 (first-check.clj:127).
+Assert failed: (every? (fn* [p1__1790#] (and (:held p1__1790#) (:home p1__1790#))) ts)
+
+Full report at:
+[temporary Clojure report path omitted]
