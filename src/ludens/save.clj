@@ -33,14 +33,21 @@
     (throw (ex-info "Choose book 0, 1 or 2." {:book book})))
   (write-new! file (nth (position/manuscripts (position/check here)) book)))
 
-(defn save! [file data]
-  (let [kind (cond (:route data) :journey (:log data) :game :else :position)
-        record {:ludens 3 :kind kind :data (check kind data)}
+(defn write-record!
+  "Wrap a checked EDN value in the common envelope. Always use a fresh file."
+  [file kind data]
+  (let [record {:ludens 3 :kind kind :data data}
         body (binding [*print-length* nil *print-level* nil *print-meta* false]
                (prn-str record))]
     (write-new! file (str (header body) body))))
 
-(defn- read-record [file]
+(defn save! [file data]
+  (let [kind (cond (:route data) :journey (:log data) :game :else :position)]
+    (write-record! file kind (check kind data))))
+
+(defn read-record
+  "Verify the envelope. The game that owns the record must check its contents."
+  [file]
   (let [text (slurp file :encoding "UTF-8")
         split (inc (.indexOf ^String text "\n"))
         stamped (.startsWith ^String text ";; SHA-256 ")]

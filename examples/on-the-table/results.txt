@@ -1,0 +1,17 @@
+:bare ["!.." ".!." "..!" "!.."] {:arrivals [[:hear "Hold my place."] [:hear " "] [:observe true] [:offer "my"]], :phase 0, :card \H, :at 0, :output-turned true, :order true, :input-turned true, :old false, :reply {:yes false, :heard 2, :forecast 0}}
+:without-an-epoch [{:assumed false, :warrant true, :derived true, :stable false} {:assumed true, :warrant false, :derived false, :stable false}]
+:three-seats {:rest 16, :caught 36, :heard 76}
+:table ["!.." 0 0 0 1]
+:table ["!.." 0 0 0 1]
+:table ["!.." 0 0 0 1]
+:table [".!." 1 1 nil nil]
+:table ["!.." 3 3 nil nil]
+:table ["!.." 3 3 nil nil]
+:table ["!.." 0 0 0 nil]
+:table ["!.." 3 3 nil nil]
+:table [".!." 1 1 nil 1]
+:slip {:seal :red, :stamp {:old false, :arrivals [[:hear "Hold my place."] [:hear " "] [:observe true] [:offer "my"]]}, :motion {:text [:no-proof :this :entry], :case :in, :fence #{:ready}}}
+:same-page-other-votes {:seal :red, :stamp {:old true, :arrivals [[:hear "Hold my place."] [:hear " "] [:observe false] [:offer "my"]]}, :motion {:text [:prove :this :entry], :chains [[0 2] [1 2 3]]}}
+:six ["!....!" 8 8 0 1] :zero #{:ends} :three #{:round :ends}
+:six ["!..!.." 12 12 0 1] :zero #{:round} :three #{:round :ends}
+:checked 27

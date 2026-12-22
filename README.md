@@ -1,6 +1,8 @@
 # Robo Ludens
 
-[A hand of Gödel](GODEL.md) is the next game. Three gentlemen, one objection and a pin.
+[A pair of scissors for Fable](FABLE.md) is on the table. Run `./play return` to take over between a gentleman answering and his answer entering the minutes.
+
+[A hand of Gödel](GODEL.md) · [Astra's reply](examples/on-the-table/On-the-table.md) · [The return stroke](examples/return/README.md)
 
 [Small experiments](ONBOARDING.md) with two players and a shared tape.
 The players can rearrange passages in a manuscript.

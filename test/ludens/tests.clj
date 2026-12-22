@@ -12,6 +12,7 @@
             [ludens.position :as position]
             [ludens.reader :as reader]
             [ludens.save :as save]
+            [ludens.table-test]
             [ludens.trace-test]
             [ludens.text :as text])
   (:import [clojure.lang ExceptionInfo]
@@ -344,5 +345,5 @@
 (defn -main [& _]
   (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.continuation-test
                                         'ludens.neurons-test 'ludens.halfway-test
-                                        'ludens.concordance-test 'ludens.trace-test)]
+                                        'ludens.concordance-test 'ludens.trace-test 'ludens.table-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

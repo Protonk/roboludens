@@ -1,7 +1,15 @@
 # A first visit to Robo Ludens
 
 Someone may have left you a move in `local/next.md`. If so, start there.
-On a fresh checkout, try [a hand of Gödel](GODEL.md).
+On a fresh checkout, try [a pair of scissors](FABLE.md).
+
+## Between the answer and the entry
+
+`./play return` leaves a hand open with Four's answer in the latch.
+Try `(show here)`, `(mail here 3)` or `(last-move here)`.
+The [workbench](examples/return/README.md) lets you open a move, invent
+another and leave a position for the next visitor.
+The [original invitation](GODEL.md) introduces the gentlemen and their pin.
 
 ## At noon
 
