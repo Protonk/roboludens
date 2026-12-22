@@ -41,8 +41,12 @@ At six we pin the wire into One and give Zero and Three Astra's briefing. This g
 | `:loose` | The carbon works. The string never takes up enough slack to pull. |
 | `:short` | The carbon is fitted. A seated pin arrests the return before either plug turns. This leaves `here` in Ends. |
 | `:short-pencil` | The same short string and carbon, with the pencil and its separate post. |
+| `:held` | The short kit with the string passing through Three's hand. At six he receives the tether term. He feels a tug when the string takes up slack and slack when a taut string lets go. |
+| `:shears` | As held, and Three cuts the string the moment it tugs. Four's answer stays in the latch for the clerk to close. |
 
 Lengths are three stipulated mechanical rules. The catch expires on Four's first completed close. A retry of a bound stroke is still the same attempt. Expiry sends no news. `(possible-sevenths (mail here 3))` reads only positive evidence with the supplied terms. We trust the physical stamps and the by-hand channel. A forged delivery is an interesting extra move. Recording a result in the clerk's notebook gives Three no new premise.
+
+Any seat can hold the string with `{:hand i}`. It needs a string, and `:shears` needs a hand. The tether term reads a tug as Four returning Three's crossing, the same premise as the undertaking. A tug arrives when a short string binds against the seated pin or a working string pulls it, never with a loose string. A cut or a `:lift` of a taut held string sends the hand `[:slack]`. Without `:hand` every earlier hand plays exactly as before. Opus's trials and positions are in the Berman return of 22 December 2026.
 
 ## Leave a verb
 

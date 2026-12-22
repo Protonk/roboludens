@@ -1,0 +1,205 @@
+diff --git a/examples/return.clj b/examples/return.clj
+index 56b6b1a..d294151 100644
+--- a/examples/return.clj
++++ b/examples/return.clj
+@@ -16,7 +16,10 @@
+    :both   {:carbon true :string :working}
+    :loose  {:carbon true :string :loose}
+    :short  {:carbon true :string :short}
+-   :short-pencil {:carbon true :pencil true :string :short}})
++   :short-pencil {:carbon true :pencil true :string :short}
++   ;; Opus, 22 December 2026. The short string passes through Three's hand.
++   :held   {:carbon true :string :short :hand 3}
++   :shears {:carbon true :string :short :hand 3 :shears true}})
+ 
+ (defn deal
+   "Fit a named kit or your own map at six. Try at most three hearings."
+diff --git a/examples/return/README.md b/examples/return/README.md
+index ffcd1cd..cba7ca8 100644
+--- a/examples/return/README.md
++++ b/examples/return/README.md
+@@ -41,9 +41,13 @@ At six we pin the wire into One and give Zero and Three Astra's briefing. This g
+ | `:loose` | The carbon works. The string never takes up enough slack to pull. |
+ | `:short` | The carbon is fitted. A seated pin arrests the return before either plug turns. This leaves `here` in Ends. |
+ | `:short-pencil` | The same short string and carbon, with the pencil and its separate post. |
++| `:held` | The short kit with the string passing through Three's hand. At six he receives the tether term. He feels a tug when the string takes up slack and slack when a taut string lets go. |
++| `:shears` | As held, and Three cuts the string the moment it tugs. Four's answer stays in the latch for the clerk to close. |
+ 
+ Lengths are three stipulated mechanical rules. The catch expires on Four's first completed close. A retry of a bound stroke is still the same attempt. Expiry sends no news. `(possible-sevenths (mail here 3))` reads only positive evidence with the supplied terms. We trust the physical stamps and the by-hand channel. A forged delivery is an interesting extra move. Recording a result in the clerk's notebook gives Three no new premise.
+ 
++Any seat can hold the string with `{:hand i}`. It needs a string, and `:shears` needs a hand. The tether term reads a tug as Four returning Three's crossing, the same premise as the undertaking. A tug arrives when a short string binds against the seated pin or a working string pulls it, never with a loose string. A cut or a `:lift` of a taut held string sends the hand `[:slack]`. Without `:hand` every earlier hand plays exactly as before. Opus's trials and positions are in the Berman return of 22 December 2026.
++
+ ## Leave a verb
+ 
+ ```clojure
+diff --git a/src/ludens/return.clj b/src/ludens/return.clj
+index 83f6771..e9c871b 100644
+--- a/src/ludens/return.clj
++++ b/src/ludens/return.clj
+@@ -7,24 +7,59 @@
+ (def pencil-card {"Take my hand." 3 "Hold my place." 0})
+ (def undertaking [:if :four-returns-my-stroke :seventh 3])
+ 
++;; Optional. The string passes through one seat's hand on its way to the pin.
++;; The hand feels it take up slack and feels it let go. Nothing is written.
++;; The string takes up slack only on Four's return of Three's crossing.
++(def tether [:if :string-tugs :seventh 3])
++
+ (defn fit [x kit]
+   (when-not (and (= 6 (count (:minutes x)) (count (get-in x [:desk :votes])))
+                  (:briefed x) (nil? (:pending x)) (nil? (:kit x))
+                  (map? kit) (seq kit)
+-                 (every? #{:pencil :carbon :string} (keys kit))
+-                 (every? boolean? (vals (select-keys kit [:pencil :carbon])))
+-                 (or (not (contains? kit :string)) (#{:short :working :loose} (:string kit))))
++                 (every? #{:pencil :carbon :string :hand :shears} (keys kit))
++                 (every? boolean? (vals (select-keys kit [:pencil :carbon :shears])))
++                 (or (not (contains? kit :string)) (#{:short :working :loose} (:string kit)))
++                 (or (not (contains? kit :hand))
++                     (and (:string kit) (nat-int? (:hand kit))
++                          (< (:hand kit) (count (get-in x [:desk :votes])))))
++                 (or (not (contains? kit :shears)) (contains? kit :hand)))
+     (throw (ex-info "Fit the instruments after the briefing, before the seventh." {:kit kit})))
+   (cond-> (-> x (assoc :kit kit) (o/bench [:fit kit]))
+     (or (:carbon kit) (:string kit)) (assoc :catch :waiting)
+     (:carbon kit) (o/tell 3 [:signed undertaking])
+     (:pencil kit) (o/tell 4 [:pencil-card pencil-card])
+-    (:pencil kit) (o/tell 3 [:pencil-card pencil-card])))
++    (:pencil kit) (o/tell 3 [:pencil-card pencil-card])
++    (contains? kit :hand) (o/tell (:hand kit) [:tether tether])))
++
++;; A taut string that loses its hold is felt as slack, whatever let it go.
++(defn- release [x]
++  (if (= :taut (:tension x))
++    (-> x (dissoc :tension) (o/tell (get-in x [:kit :hand]) [:slack]))
++    x))
+ 
+ (defn cut [x part]
+-  (when-not (get-in x [:kit part])
++  (when-not (and (#{:pencil :carbon :string} part) (get-in x [:kit part]))
+     (throw (ex-info "That part isn't fitted." {:part part})))
+-  (-> x (update :kit dissoc part) (o/bench [:cut part])))
++  (cond-> (-> x (update :kit dissoc part) (o/bench [:cut part]))
++    (= part :string) release))
++
++(defn lift
++  "Outside repair of the pin, as in ludens.order. A held, taut string goes slack."
++  [x]
++  (release (o/act x :lift)))
++
++;; The hand feels a tug once per tension. With shears it cuts at once.
++;; Its own cut needs no further notice. The answer stays in the latch.
++(defn- tug [x lasting?]
++  (let [{:keys [hand shears]} (:kit x)]
++    (if (or (nil? hand) (= :taut (:tension x)))
++      x
++      (let [y (o/tell x hand [:tug (second tether)])]
++        (cond
++          (not lasting?) y
++          shears (-> y (update :kit dissoc :string) (o/bench [:cut :string hand])
++                     (o/tell hand [:cut :string]))
++          :else (assoc y :tension :taut))))))
+ 
+ ;; Four may write on the back of Three's accepted letter. The return post
+ ;; is by hand and costs a delivery even when the plugs go on to stick.
+@@ -46,13 +81,18 @@
+ 
+ (defn possible-sevenths
+   "Three's reading of his mail. Silence supplies no premise. Trust the stamps,
+-   check the conditional against the card actually supplied before delivery."
++   check the conditional against the card actually supplied before delivery.
++   A tug counts only under the tether term received beforehand."
+   [mail]
+   (:left
+-   (reduce (fn [{:keys [card signed] :as reading} [kind slip]]
++   (reduce (fn [{:keys [card signed held] :as reading} [kind slip]]
+              (case kind
+                :pencil-card (assoc reading :card slip)
+                :signed (assoc reading :signed slip)
++               :tether (assoc reading :held slip)
++               :tug (if (and (= held tether) (= slip (second tether)))
++                      (update reading :left set/intersection #{(peek tether)})
++                      reading)
+                :pencil (if (and (contains? card (:line slip))
+                                 (= (:seventh slip) (get card (:line slip))))
+                          (update reading :left set/intersection #{(:seventh slip)})
+@@ -73,7 +113,7 @@
+     (cond-> (-> x (assoc :catch :spent) (o/bench [:expire 4 returned?]))
+       (and returned? carbon) (o/tell 3 [:countersigned undertaking])
+       (and returned? (= :working string) (= 1 (:pin x)))
+-      (-> (assoc :pin nil) (o/bench [:pulled 1])))))
++      (-> (assoc :pin nil) (o/bench [:pulled 1]) (tug false)))))
+ 
+ (defn close [x]
+   (let [{:keys [pending pin kit]} x
+@@ -81,7 +121,7 @@
+         returning? (and armed? (get-in x [:desk :crossed 4]) (return-stroke? pending))]
+     ;; The short line runs out of travel before contact. No carbon yet.
+     (if (and returning? (= :short (:string kit)) (= pin 1))
+-      (o/bench x [:bound 4])
++      (-> x (o/bench [:bound 4]) (tug true))
+       (let [y (o/close x)]
+         (cond
+           (:pending y) y
+diff --git a/src/ludens/table.clj b/src/ludens/table.clj
+index 4de0481..a3d20e4 100644
+--- a/src/ludens/table.clj
++++ b/src/ludens/table.clj
+@@ -40,6 +40,7 @@
+     :play (reduce act x (:moves (second command)))
+     :fit (stroke/fit x (second command))
+     :cut (stroke/cut x (second command))
++    :lift (stroke/lift x)
+     :tell (let [[_ seat item] command]
+             (when-not (contains? (get-in x [:desk :votes]) seat)
+               (throw (ex-info "Choose a seat at this table." {:seat seat})))
+diff --git a/test/ludens/table_test.clj b/test/ludens/table_test.clj
+index 97d43f8..3e28b22 100644
+--- a/test/ludens/table_test.clj
++++ b/test/ludens/table_test.clj
+@@ -150,3 +150,45 @@
+     (is (= [:by-hand :call :close]
+            (map #(if (vector? %) (first %) %) (take-last 3 (:commands (peek opened))))))
+     (is (thrown? clojure.lang.ExceptionInfo (then x #(assoc % :commands []))))))
++
++(deftest a-string-through-a-hand
++  (let [[held held-round] (:held r/hands)
++        [plain plain-round] (:short r/hands)
++        [shears shears-round] (:shears r/hands)
++        by-cut (then held (cut :string) :close)
++        by-lift (then held :lift :close)]
++    (testing "the hand feels Four's return while it is held in the latch"
++      (is (= (:pending held) (:pending plain)))
++      (is (= (:desk held) (:desk plain)))
++      (is (= :taut (:tension held)))
++      (is (= [:tug :string-tugs] (peek (mail held 3))))
++      (is (= [#{3} #{0 3}] (mapv seventh [held held-round])))
++      (is (= [#{0 3} #{0 3}] (mapv seventh [plain plain-round])))
++      (is (= (mail held-round 3)
++             (let [m (mail plain-round 3) k (inc (.indexOf m [:signed stroke/undertaking]))]
++               (into (conj (subvec m 0 k) [:tether stroke/tether]) (subvec m k)))))
++      (is (= (assoc (private-record held) 3 nil) (assoc (private-record plain) 3 nil))))
++    (testing "a cut and a lift feel alike; only the lift is ever heard of"
++      (is (= [:slack] (peek (pop (mail by-cut 3)))))
++      (is (= (private-record by-cut) (private-record by-lift)))
++      (let [quiet (resume by-cut 30) loud (resume by-lift 30)]
++        (is (= "!....!" (page quiet)))
++        (is (= "......" (page loud)))
++        (is (every? (fn [i] (= (mail quiet i) (subvec (mail loud i) 0 (count (mail quiet i))))) (range 6)))))
++    (testing "his own scissors"
++      (is (= [[:tug :string-tugs] [:cut :string]] (take-last 2 (mail shears 3))))
++      (is (= (:pending shears) (:pending held)))
++      (is (not (contains? (:kit shears) :string)))
++      (is (= [:countersigned stroke/undertaking] (peek (mail (then shears :close) 3))))
++      (is (= (assoc (private-record (resume (then shears :close) 30)) 3 nil)
++             (assoc (private-record (resume by-cut 30)) 3 nil)))
++      (is (= #{0 3} (seventh shears-round))))
++    (testing "the term, the slack and the fitting"
++      (is (= #{0 3} (seventh (then plain (tell 3 [:tug :string-tugs])))))
++      (is (= [#{0 3} #{0 3}] (mapv seventh (mapv #(r/deal % {:string :loose :hand 3}) [r/ends r/round]))))
++      (is (= [#{3} #{0 3}] (mapv seventh (mapv #(r/deal % {:string :working :hand 3}) [r/ends r/round]))))
++      (is (= #{3} (stroke/possible-sevenths (mail (r/deal r/ends {:string :short :hand 1}) 1))))
++      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:hand 3})))
++      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :shears true})))
++      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :hand 6})))
++      (is (thrown? clojure.lang.ExceptionInfo (then held (cut :hand)))))))

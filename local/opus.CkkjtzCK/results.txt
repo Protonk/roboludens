@@ -1,0 +1,60 @@
+
+## Snip
+:pages [["!...!." 7 7 4 1] ["!...!." 7 7 4 1] ["!....!" 8 8 nil 1]]
+:history-lists-halfway? false
+:halfway-is-a-plain-cut? true :its-commands-unfold-each-hearing (:close :call :close [:cut :string])
+:three-after #{3} :countersign [:countersigned [:if :four-returns-my-stroke :seventh 3]]
+:report #{3} ([:string :cut] [:countersigned [:if :four-returns-my-stroke :seventh 3]]) {:journal 77, :minutes 7, :by :tell, :zero-or-one-called-since-six []}
+:silent #{0 3} :same-seats-as-two-cuts-from-here true
+:retied #{3} :pin nil :same-desk-as-retie-from-here true
+:disarmed #{0 3} :spent
+:lift-instead-of-cut ["!....!" 8 8 nil nil] #{3} :seats-at-entry-same-as-snip true
+
+## Both rooms at six, ordered Ends, Round
+:pages [".!...!" ".!...!"] :three-same true
+:one-has [#{3} #{0}]
+:original :three [#{0 3} #{0 3}] :ends ["!....!" 8 8 0 1] :round [".!...!" 9 9 nil 1] :evidence nil
+:pencil :three [#{3} #{0}] :ends ["!....!" 8 8 0 1] :round [".!...!" 9 9 nil 1] :evidence [:pencil {:journal 76, :minutes 7, :by :call, :zero-or-one-called-since-six []}]
+:carbon :three [#{3} #{0 3}] :ends ["!....!" 8 8 0 1] :round [".!...!" 9 9 nil 1] :evidence [:countersigned {:journal 76, :minutes 8, :by :close, :zero-or-one-called-since-six []}]
+:string :three [#{0 3} #{0 3}] :ends [".!...!" 9 9 nil nil] :round [".!...!" 9 9 nil 1] :evidence nil
+:loose :three [#{3} #{0 3}] :ends ["!....!" 8 8 0 1] :round [".!...!" 9 9 nil 1] :evidence [:countersigned {:journal 76, :minutes 8, :by :close, :zero-or-one-called-since-six []}]
+:short :three [#{0 3} #{0 3}] :ends ["!...!." 7 7 4 1] :round [".!...!" 9 9 nil 1] :evidence nil
+:short-pencil :three [#{3} #{0}] :ends ["!...!." 7 7 4 1] :round [".!...!" 9 9 nil 1] :evidence [:pencil {:journal 78, :minutes 7, :by :call, :zero-or-one-called-since-six []}]
+:held :three [#{3} #{0 3}] :ends ["!...!." 7 7 4 1] :round [".!...!" 9 9 nil 1] :evidence [:tug {:journal 76, :minutes 7, :by :close, :zero-or-one-called-since-six []}]
+:shears :three [#{3} #{0 3}] :ends ["!...!." 7 7 4 1] :round [".!...!" 9 9 nil 1] :evidence [:tug {:journal 76, :minutes 7, :by :close, :zero-or-one-called-since-six []}]
+:bare-hand :three [#{3} #{0 3}] :ends ["!...!." 7 7 4 1] :round [".!...!" 9 9 nil 1] :evidence [:tug {:journal 75, :minutes 7, :by :close, :zero-or-one-called-since-six []}]
+:working-hand :three [#{3} #{0 3}] :ends [".!...!" 9 9 nil nil] :round [".!...!" 9 9 nil 1] :evidence [:tug {:journal 77, :minutes 8, :by :close, :zero-or-one-called-since-six []}]
+:loose-hand :three [#{0 3} #{0 3}] :ends ["!....!" 8 8 0 1] :round [".!...!" 9 9 nil 1] :evidence nil
+:appointment :three [#{3} #{0 3}] :ends ["!....!" 8 8 0 1] :seats-same-as-carbon-played-on [true true]
+:shears-closed [["!....!" 8 8 0 1] ["!..!.." 12 12 0 1]] [#{3} #{0 3}] :three-ends-tail ([:ink {:chart {:seventh {:ends 3, :round 0}, :my-next-line {:ends "Take my hand.", :round "Take my hand."}}, :stub "Take my hand.", :possible-sevenths #{0 3}}] [:tug :string-tugs] [:cut :string]) :countersign {:journal 81, :minutes 8, :by :close, :zero-or-one-called-since-six []}
+
+## Who can tell the string was cut?
+:ends :short :never ["!...!." 7 7 4 1] :seats-unlike-no-string [0 3] :only-lacks true :only-adds false
+:ends :short :six ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:ends :short :after-three ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:ends :short :four-latch ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:ends :short :bound ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:ends :working :never ["......" 21 21 nil nil] :seats-unlike-no-string [0 1 2 3 4 5] :only-lacks false :only-adds true
+:ends :working :six ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:ends :working :four-latch ["!....!" 8 8 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :short :never ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :short :six ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :short :after-three ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :short :four-latch ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :short :bound ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :working :never ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :working :six ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:round :working :four-latch ["!..!.." 12 12 0 1] :seats-unlike-no-string [] :only-lacks true :only-adds true
+:held-three #{3} ["!...!." 7 7 4 1] :taut
+:cut-or-lift-at-entry :same-seats true :three ([:tug :string-tugs] [:slack] [:countersigned [:if :four-returns-my-stroke :seventh 3]])
+:cut-on ["!....!" 8 8 0 1] :lift-on ["......" 21 21 nil nil] :cut-is-prefix-of-lift true :one-learns-of-lift {:journal 92, :minutes 9, :by :close, :zero-or-one-called-since-six [0]}
+:own-scissors :three ([:tug :string-tugs] [:cut :string] [:countersigned [:if :four-returns-my-stroke :seventh 3]]) :seats-unlike-visitor-cut [3]
+
+## Kept although they did not work
+:by-count [["!...!." 7 7 4 1] ["!..!.." 12 12 nil 1]] [#{0 3} #{0 3}] :cut-made [false true]
+:tug-by-post-without-term #{0 3} ([:bench [:outside-post 3 [:tug :string-tugs]]] [3 [:tug :string-tugs]])
+:loose-hand [#{0 3} #{0 3}] :four-returned-in-ends true
+:later-hearing [:own true] :minutes-before 12 :calls-since-six [3 4 0 5 1 2 3]
+:one-holds [#{3} #{0 3}] {:journal 75, :minutes 7, :by :close, :zero-or-one-called-since-six []}
+:checked 28
+:saved 28 :in "/Users/raccoon/Library/Application Support/Berman/working.noindex/returns/8b3b258d8c7a448285e9c43ee07f7269/run"

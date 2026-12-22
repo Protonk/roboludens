@@ -150,3 +150,45 @@
     (is (= [:by-hand :call :close]
            (map #(if (vector? %) (first %) %) (take-last 3 (:commands (peek opened))))))
     (is (thrown? clojure.lang.ExceptionInfo (then x #(assoc % :commands []))))))
+
+(deftest a-string-through-a-hand
+  (let [[held held-round] (:held r/hands)
+        [plain plain-round] (:short r/hands)
+        [shears shears-round] (:shears r/hands)
+        by-cut (then held (cut :string) :close)
+        by-lift (then held :lift :close)]
+    (testing "the hand feels Four's return while it is held in the latch"
+      (is (= (:pending held) (:pending plain)))
+      (is (= (:desk held) (:desk plain)))
+      (is (= :taut (:tension held)))
+      (is (= [:tug :string-tugs] (peek (mail held 3))))
+      (is (= [#{3} #{0 3}] (mapv seventh [held held-round])))
+      (is (= [#{0 3} #{0 3}] (mapv seventh [plain plain-round])))
+      (is (= (mail held-round 3)
+             (let [m (mail plain-round 3) k (inc (.indexOf m [:signed stroke/undertaking]))]
+               (into (conj (subvec m 0 k) [:tether stroke/tether]) (subvec m k)))))
+      (is (= (assoc (private-record held) 3 nil) (assoc (private-record plain) 3 nil))))
+    (testing "a cut and a lift feel alike; only the lift is ever heard of"
+      (is (= [:slack] (peek (pop (mail by-cut 3)))))
+      (is (= (private-record by-cut) (private-record by-lift)))
+      (let [quiet (resume by-cut 30) loud (resume by-lift 30)]
+        (is (= "!....!" (page quiet)))
+        (is (= "......" (page loud)))
+        (is (every? (fn [i] (= (mail quiet i) (subvec (mail loud i) 0 (count (mail quiet i))))) (range 6)))))
+    (testing "his own scissors"
+      (is (= [[:tug :string-tugs] [:cut :string]] (take-last 2 (mail shears 3))))
+      (is (= (:pending shears) (:pending held)))
+      (is (not (contains? (:kit shears) :string)))
+      (is (= [:countersigned stroke/undertaking] (peek (mail (then shears :close) 3))))
+      (is (= (assoc (private-record (resume (then shears :close) 30)) 3 nil)
+             (assoc (private-record (resume by-cut 30)) 3 nil)))
+      (is (= #{0 3} (seventh shears-round))))
+    (testing "the term, the slack and the fitting"
+      (is (= #{0 3} (seventh (then plain (tell 3 [:tug :string-tugs])))))
+      (is (= [#{0 3} #{0 3}] (mapv seventh (mapv #(r/deal % {:string :loose :hand 3}) [r/ends r/round]))))
+      (is (= [#{3} #{0 3}] (mapv seventh (mapv #(r/deal % {:string :working :hand 3}) [r/ends r/round]))))
+      (is (= #{3} (stroke/possible-sevenths (mail (r/deal r/ends {:string :short :hand 1}) 1))))
+      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:hand 3})))
+      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :shears true})))
+      (is (thrown? clojure.lang.ExceptionInfo (fit r/ends {:string :short :hand 6})))
+      (is (thrown? clojure.lang.ExceptionInfo (then held (cut :hand)))))))

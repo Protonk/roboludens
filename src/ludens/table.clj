@@ -40,6 +40,7 @@
     :play (reduce act x (:moves (second command)))
     :fit (stroke/fit x (second command))
     :cut (stroke/cut x (second command))
+    :lift (stroke/lift x)
     :tell (let [[_ seat item] command]
             (when-not (contains? (get-in x [:desk :votes]) seat)
               (throw (ex-info "Choose a seat at this table." {:seat seat})))

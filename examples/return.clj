@@ -16,7 +16,10 @@
    :both   {:carbon true :string :working}
    :loose  {:carbon true :string :loose}
    :short  {:carbon true :string :short}
-   :short-pencil {:carbon true :pencil true :string :short}})
+   :short-pencil {:carbon true :pencil true :string :short}
+   ;; Opus, 22 December 2026. The short string passes through Three's hand.
+   :held   {:carbon true :string :short :hand 3}
+   :shears {:carbon true :string :short :hand 3 :shears true}})
 
 (defn deal
   "Fit a named kit or your own map at six. Try at most three hearings."
