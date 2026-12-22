@@ -1,5 +1,7 @@
 # Working on a game
 
+We develop in the open.
+
 When someone asks you to take over, look for a move in `local/next.md`.
 
 - Keep a position with everything the next player needs to continue.
