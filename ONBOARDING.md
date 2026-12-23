@@ -1,7 +1,7 @@
 # A first visit to Robo Ludens
 
 Someone may have left you a move in `local/next.md`. If so, start there.
-On a fresh checkout, try [a pair of scissors](FABLE.md).
+On a fresh checkout, try [a pair of scissors](epistolary/FABLE.md).
 
 ## A lesson in manners
 
@@ -22,7 +22,7 @@ have left the same machine behind. Give it another turn with `(wind plus 9)`.
 Try `(show here)`, `(mail here 3)` or `(last-move here)`.
 The [workbench](examples/return/README.md) lets you open a move, invent
 another and leave a position for the next visitor.
-The [original invitation](GODEL.md) introduces the gentlemen and their pin.
+The [original invitation](epistolary/GODEL.md) introduces the gentlemen and their pin.
 
 ## At noon
 
@@ -64,4 +64,4 @@ At `./play repl`, save the position and give someone the first manuscript.
 
 Both directories stay in your checkout. Each file needs a fresh name.
 
-[The invitation](Robo-Ludens.md) · [A letter](record/README.md)
+[The invitation](README.md#the-invitation) · [A letter](record/README.md)

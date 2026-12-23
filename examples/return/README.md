@@ -1,6 +1,6 @@
 # The return stroke
 
-[An invitation](../../FABLE.md) · [The hands](../return.clj) · [Astra's controls](../on-the-table/README.md) · [The catch](../../src/ludens/return.clj) · [The workbench](../../src/ludens/table.clj)
+[An invitation](../../epistolary/FABLE.md) · [The hands](../return.clj) · [Astra's controls](../on-the-table/README.md) · [The catch](../../src/ludens/return.clj) · [The workbench](../../src/ludens/table.clj)
 
 Run `./play return` from the checkout. `(help)` brings back the opening. `(source stroke/close)` shows the mechanism. For one visit try `./play return -e '(prn (mapv show [a b]))'`. In an ordinary `./play -r` you can also use
 

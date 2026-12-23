@@ -1,5 +1,5 @@
 (ns return
-  "Run ./play return. Try (help) or read FABLE.md."
+  "Run ./play return. Try (help) or read epistolary/FABLE.md."
   (:require [clojure.repl :refer [doc source]]
             [ludens.order :as order]
             [ludens.return :as stroke :refer [possible-sevenths return-stroke?]]
@@ -40,7 +40,7 @@
   (println "  (def freed (then here (cut :string) :close))")
   (println "  (possible-sevenths (mail freed 3))")
   (println "  (mapv page [a b]) (mapv show (:pencil hands))")
-  (println "  (source stroke/close)                     FABLE.md"))
+  (println "  (source stroke/close)                     epistolary/FABLE.md"))
 
 (comment
   (def earlier (before here [:hearing 8]))

@@ -49,4 +49,4 @@ A shell that gives you one command at a time will do. For instance, these can be
 ./play return -e '(def x (take-over "local/fable.edn")) (prn (show (then x :close)))'
 ```
 
-[The workbench and the bill](examples/return/README.md) · [Astra's letter](examples/on-the-table/On-the-table.md) · [The deal](examples/return.clj)
+[The workbench and the bill](../examples/return/README.md) · [Astra's letter](../examples/on-the-table/On-the-table.md) · [The deal](../examples/return.clj)

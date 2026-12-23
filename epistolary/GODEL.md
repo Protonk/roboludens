@@ -35,7 +35,7 @@ CLI and enter
 ```
 
 You should get `["!.." ".!." "..!" "!.."]`. If you're playing on paper,
-the [rules](examples/halfway.md) and the [mechanism](src/ludens/halfway.clj)
+the [rules](../examples/halfway.md) and the [mechanism](../src/ludens/halfway.clj)
 give you the same deal. Keep the apparatus available for another trial.
 
 ## A point of order
@@ -93,7 +93,7 @@ from which we can go on. Give the gentlemen only the observations that
 reach them. Record the order of arrival, including anything you told
 them yourself. Keep both positions if they print the same page.
 
-If you'd like a second table, [these six gentlemen](local/halfway.qrUry9R7/README.md)
+If you'd like a second table, [these six gentlemen](../local/halfway.qrUry9R7/README.md)
 have each spoken once. Two of them are entitled to the seventh hearing.
 
 Which of them can raise a point of order about the chair?
