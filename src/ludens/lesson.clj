@@ -11,14 +11,25 @@
    :parameters {:temperature 0 :seed 42 :n_predict 4 :cache_prompt false
                 :grammar "root ::= [01] [01] [01] [01]" :n_probs 2 :return_tokens true}})
 
-(defn prompt [instruction [old feedback signal _]]
+(defn- ask [instruction [old feedback signal _]]
   (let [direction {1 "forward" -1 "reverse"}]
-    (str "<|im_start|>system\n" (:system format-v1) "<|im_end|>\n<|im_start|>user\n"
-         instruction
+    (str "<|im_start|>user\n" instruction
          "\nOriginal inclination: " (direction old)
          "\nFeedback: " (direction feedback)
          "\nArriving signal: " (direction signal)
          "<|im_end|>\n<|im_start|>assistant\n")))
+
+(defn transcript
+  "Completed turns for one reader. Both installed templates use ChatML."
+  [history]
+  (apply str (for [[instruction question bits] history]
+               (str (ask instruction question) bits "<|im_end|>\n"))))
+
+(defn prompt
+  ([instruction question] (prompt [] instruction question))
+  ([history instruction question]
+   (str "<|im_start|>system\n" (:system format-v1) "<|im_end|>\n"
+        (transcript history) (ask instruction question))))
 
 (defn sentences [deck]
   (vec (for [tail (:last deck) head (:first deck)]
@@ -32,18 +43,20 @@
 
 (defn bits [card] (mapv :bits (:receipts card)))
 
+(defn receipt? [reader {:keys [bits tokens logp]}]
+  (and (string? bits) (re-matches #"[01]{4}" bits)
+       (pos-int? tokens) (vector? logp) (every? number? logp)
+       ;; Liquid sometimes generates several digits per token and then EOS.
+       (if (= :liquid reader) (<= 1 (count logp) 4) (= 4 (count logp)))))
+
 (defn check [book]
   (when-not
-   (and (= format-v1 (:format book)) (#{:q4 :q8} (:reader book))
+   (and (= format-v1 (:format book)) (#{:q4 :q8 :liquid} (:reader book))
         (vector? (:cards book)) (seq (:cards book))
         (every? (fn [c]
                   (and (string? (:instruction c)) (vector? (:receipts c))
                        (= 8 (count (:receipts c)))
-                       (every? (fn [{:keys [bits tokens logp]}]
-                                 (and (string? bits) (re-matches #"[01]{4}" bits)
-                                      (pos-int? tokens) (= 4 (count logp))
-                                      (every? number? logp)))
-                               (:receipts c))))
+                       (every? (partial receipt? (:reader book)) (:receipts c))))
                 (:cards book)))
     (throw (ex-info "Expected a full set of four-switch replies." {})))
   book)

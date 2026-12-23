@@ -9,9 +9,12 @@
 
 (def ^:private client (delay (HttpClient/newHttpClient)))
 
-(defn- request [prompt]
-  (let [body (json/write-str (assoc (:parameters lesson/format-v1) :prompt prompt))
-        req (-> (HttpRequest/newBuilder (URI/create "http://127.0.0.1:18783/completion"))
+(def ports {:q4 18783 :q8 18783 :liquid 18784})
+
+(defn- request [reader prompt]
+  (let [port (or (ports reader) (throw (ex-info "Unknown local reader." {:reader reader})))
+        body (json/write-str (assoc (:parameters lesson/format-v1) :prompt prompt))
+        req (-> (HttpRequest/newBuilder (URI/create (str "http://127.0.0.1:" port "/completion")))
                 (.timeout (Duration/ofSeconds 60))
                 (.header "Content-Type" "application/json")
                 (.header "Authorization" (str "Bearer " (str/trim (slurp "local/llama/server.key"))))
@@ -23,13 +26,16 @@
     (json/read-str (.body res) :key-fn keyword)))
 
 (defn read-four [reader prompt]
-  (let [{:keys [content tokens_evaluated model truncated completion_probabilities]} (request prompt)]
-    (when-not (and (#{:q4 :q8} reader) (= model (str "ludens-" (name reader)))
-                   (false? truncated) (re-matches #"[01]{4}" content)
-                   (= 4 (count completion_probabilities)))
+  (let [{:keys [content tokens_evaluated tokens_predicted model truncated completion_probabilities]}
+        (request reader prompt)
+        receipt {:bits content :tokens tokens_evaluated
+                 :logp (mapv :logprob completion_probabilities)}]
+    (when-not (and (= model (str "ludens-" (name reader))) (false? truncated)
+                   (= tokens_predicted (count completion_probabilities))
+                   (lesson/receipt? reader receipt))
       (throw (ex-info "Check the active reader, context and four bits."
                       {:asked reader :received model :truncated truncated :reply content})))
-    {:bits content :tokens tokens_evaluated :logp (mapv :logprob completion_probabilities)}))
+    receipt))
 
 (defn hear [reader instruction]
   (lesson/consult (partial read-four reader) instruction))

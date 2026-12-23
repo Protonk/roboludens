@@ -15,6 +15,7 @@
             [ludens.play :as play]
             [ludens.position :as position]
             [ludens.reader :as reader]
+            [ludens.roundtrip-test]
             [ludens.save :as save]
             [ludens.table-test]
             [ludens.trace-test]
@@ -349,6 +350,6 @@
 (defn -main [& _]
   (let [{:keys [fail error]} (run-tests 'ludens.tests 'ludens.agnesi-test 'ludens.continuation-test
                                         'ludens.neurons-test 'ludens.halfway-test 'ludens.lending-test
-                                        'ludens.lesson-test 'ludens.ferry-test
+                                        'ludens.lesson-test 'ludens.ferry-test 'ludens.roundtrip-test
                                         'ludens.concordance-test 'ludens.trace-test 'ludens.table-test)]
     (when (pos? (+ fail error)) (System/exit 1))))

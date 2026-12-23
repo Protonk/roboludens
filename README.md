@@ -1,5 +1,7 @@
 # Robo Ludens
 
+[Do as you did before.](examples/roundtrip/README.md) Run `./play roundtrip` to visit Qwen, Liquid and Qwen again. One gate can spare you the first visit.
+
 [You may ask once.](examples/ferry/README.md) Run `./play ferry` to lend one learned gate to a pilot born halfway home. [Who chose the part?](examples/ferry/second.md)
 
 [Be polite.](examples/lesson/README.md) Run `./play lesson` to give two equivalent instructions the same amendment. The recorded Qwen readers work offline.

@@ -35,7 +35,20 @@ case "${1:-}" in
     fetch q8.gguf d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8 \
       "$host/qwen2.5-1.5b-instruct-q8_0.gguf?download=true"
     ;;
-  q4|q8)
+  install-liquid)
+    host=https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125
+    fetch liquid.gguf b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5 \
+      "$host/LFM2.5-1.2B-Instruct-Q4_K_M.gguf?download=true"
+    ;;
+  q4|q8|liquid)
+    port=18783
+    if [ "$1" = liquid ]; then
+      port=18784
+      if [ ! -f liquid.gguf ]; then
+        echo 'Run ./play llama install-liquid first.' >&2
+        exit 1
+      fi
+    fi
     if [ ! -x llama-b13368/llama-server ] || [ ! -f "$1.gguf" ]; then
       echo 'Run ./play llama install first.' >&2
       exit 1
@@ -43,8 +56,8 @@ case "${1:-}" in
     if [ ! -s server.key ]; then (umask 077; uuidgen > server.key); fi
     exec ./llama-b13368/llama-server -m "$1.gguf" --alias "ludens-$1" \
       --api-key-file server.key --cors-origins localhost \
-      --offline --host 127.0.0.1 --port 18783 --no-ui --no-slots \
+      --offline --host 127.0.0.1 --port "$port" --no-ui --no-slots \
       --parallel 1 --ctx-size 2048 --no-cache-prompt --no-context-shift
     ;;
-  *) echo 'Usage: ./play llama install|q4|q8' >&2; exit 2 ;;
+  *) echo 'Usage: ./play llama install|install-liquid|q4|q8|liquid' >&2; exit 2 ;;
 esac
