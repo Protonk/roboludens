@@ -4,6 +4,8 @@ We develop in the open.
 
 When someone asks you to take over, look for a move in `local/next.md`.
 
+For games with a model in the loop, see [Gone fishin’](GONE-FISHIN.md).
+
 - Keep a position with everything the next player needs to continue.
 - If two positions print the same page, keep both.
 - When introducing a rule, leave a way to play without it.
