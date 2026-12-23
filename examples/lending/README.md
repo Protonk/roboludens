@@ -167,7 +167,7 @@ return wire that the solitary machine keeps to itself.
 (verify)    ; rerun both panels, compare exact counts and the two saved hands
 ```
 
-[Work at the REPL](../lending.clj) · [Mechanism and clock](../../src/ludens/lending.clj) ·
+[Work at the REPL](../lending.clj) · [Mechanism and clock](../../src/gates/ludens/lending.clj) ·
 [All class scores](results.edn) · [Checks](../../test/ludens/lending_test.clj)
 
 The clock uses a seeded Java Random for initial weights and a separate

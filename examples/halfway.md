@@ -6,7 +6,7 @@ settled it I meant to send them home.
 I have a small difficulty. Depending on what they do with their hands
 while changing their minds, this can take forever.
 
-[The players](../src/ludens/halfway.clj) · [The experiment](halfway.clj) · [Checks](../test/ludens/halfway_test.clj)
+[The players](../src/hearings/ludens/halfway.clj) · [The experiment](halfway.clj) · [Checks](../test/ludens/halfway_test.clj)
 
 [Take over after six hearings](../local/halfway.qrUry9R7/README.md) · [The earlier lesson with a single space](../local/again.EG3G7nCB/letter.md)
 

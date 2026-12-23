@@ -6,7 +6,23 @@ The long-term goal is a REPL where people and agents can invent moves as they pl
 
 Run `./play` for [a first game](noon.clj) or `./play repl` to take a turn.
 
-[The invitation](#the-invitation) · [An idea](epistolary/IDEAS.md)
+[The invitation](#the-invitation) · [An idea](epistolary/IDEAS.md) · [Try a move](ONBOARDING.md#keep-a-move-small)
+
+## Where to play
+
+Run `./play list` to see the [examples](examples/). Each named game opens
+at a Clojure REPL. A fresh checkout needs the Clojure CLI. The recorded
+games and `./play test` need no model server.
+
+| A question | Start here | Rules |
+| --- | --- | --- |
+| Who moved this word? | `./play place` | [Press](src/press/ludens/) |
+| Who heard the answer? | `./play return` | [Hearings](src/hearings/ludens/) |
+| Can a borrowed switch bring me home? | `./play roundtrip` | [Gates](src/gates/ludens/) |
+
+Each family can play with the [shared parts](src/shared/ludens/) alone.
+Try `./play test table` to run [one set of checks](test/ludens/table_test.clj).
+[Where does a new rule belong?](src/AGENTS.md)
 
 ## Hands in play
 

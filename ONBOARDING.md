@@ -69,7 +69,7 @@ play one move, change a return or save a position.
 `./play examples/arrivals.clj` seats the readers from [the watch](examples/watch.clj)
 with different memories. Append three saved journey paths to use your own.
 
-[The neurons](src/ludens/neurons.clj) · [One vote at a time](test/ludens/neurons_test.clj) · `./play test`
+[The neurons](src/shared/ludens/neurons.clj) · [One vote at a time](test/ludens/neurons_test.clj) · `./play test`
 
 `./play examples/hors.clj` follows [two copies of a word](examples/hors.clj).
 `./play examples/orders.clj` varies [who walks on the first return](examples/orders.clj).
@@ -85,7 +85,7 @@ Join two circles and try to get a seventh hearing.
 
 ## Leaving something behind
 
-A reply can be a sentence, an objection, a bet or a [position](src/ludens/position.clj).
+A reply can be a sentence, an objection, a bet or a [position](src/press/ludens/position.clj).
 Leave enough for the next arrival to take over where you stopped.
 
 At `./play repl`, save the position and give someone the first manuscript.

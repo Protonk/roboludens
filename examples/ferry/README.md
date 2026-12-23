@@ -111,7 +111,7 @@ cannot establish where a particular local rule came from.
 
 ## The deal
 
-[Protocol and later choices](protocol.md) · [Instrument](../../src/ludens/ferry.clj) · [REPL and trials](../ferry.clj)
+[Protocol and later choices](protocol.md) · [Instrument](../../src/gates/ludens/ferry.clj) · [REPL and trials](../ferry.clj)
 
 * Each school gets one empty rack on each of the 64 [lesson cards](../lesson/deck.edn).
   Each card has eight questions. A cue `[q b]` names a question and
@@ -119,7 +119,7 @@ cannot establish where a particular local rule came from.
   The five signs shown are old inclination, feedback, arriving signal,
   low and high bits of the switch address (zero gives +1). Input 6
   is constant +1. The pilot gets no card text or seat number.
-* The clerk sets each outward [Agnesi hinge](../../src/ludens/agnesi.clj)
+* The clerk sets each outward [Agnesi hinge](../../src/gates/ludens/agnesi.clj)
   to +4 or −4 from the indicated Q8 bit. The return setting is the
   pilot's choice. Both [9 0] and [25 0] must come back exactly.
   At these settings each hinge just swaps the wires with a sign.
@@ -133,7 +133,7 @@ cannot establish where a particular local rule came from.
   enables w. A zero guard always fires. First to fire wins. On a miss,
   take the named Q4 bit if available, otherwise play forward. Each
   consultation uses a whole fresh-context four-digit hearing at the
-  [lesson settings](../../src/ludens/lesson.clj). Only one bit acts.
+  [lesson settings](../../src/gates/ludens/lesson.clj). Only one bit acts.
   A call consumes the shared allowance. Prompt tokens are tallied.
 * A replacement receives the first part as a byte, zero for empty.
   It also inherits access to any unspent call. That availability can

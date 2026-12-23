@@ -156,11 +156,11 @@ and particular frozen pilots. No circuit was trained on Liquid.
 
 ## The apparatus
 
-A cue `[q b]` names one of the [eight questions](../../src/ludens/lending.clj)
+A cue `[q b]` names one of the [eight questions](../../src/gates/ludens/lending.clj)
 and one switch indexed from the right starting at zero. The first sign
 sets the arriving signal for the second question. The second sign sets
 feedback for the last question. All other signs come from q. Each
-appointment applies a signed swap at an [Agnesi hinge](../../src/ludens/agnesi.clj),
+appointment applies a signed swap at an [Agnesi hinge](../../src/gates/ludens/agnesi.clj),
 successively on wires 0–1, 1–2 and 2–0. No other answer digits cross
 between readers. Each retained turn includes all four digits.
 
@@ -188,7 +188,7 @@ inscription. The resulting text still takes up space and prompt tokens.
 (check-repeats)
 ```
 
-[Protocol and later choices](protocol.md) · [Game](../../src/ludens/roundtrip.clj) · [REPL](../roundtrip.clj) · [Writer](writer.clj) · [Counts](results.edn)
+[Protocol and later choices](protocol.md) · [Game](../../src/gates/ludens/roundtrip.clj) · [REPL](../roundtrip.clj) · [Writer](writer.clj) · [Counts](results.edn)
 
 The archive holds the [Qwen openings](../lesson/q4.edn), [Liquid openings](liquid.edn),
 [Qwen returns](q4-back.edn), [Liquid returns](liquid-back.edn), [inscriptions](writing.edn)

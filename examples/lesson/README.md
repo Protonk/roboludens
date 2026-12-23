@@ -75,7 +75,7 @@ possible amendments](deck.edn). Each reader heard the first sentences
 alone, then each group of 16 with one amendment, in file order. Every
 card got the same eight questions. The prompt gives just the original
 inclination, feedback and arriving signal as forward or reverse.
-[The exact prompt](../../src/ludens/lesson.clj) and each recorded
+[The exact prompt](../../src/gates/ludens/lesson.clj) and each recorded
 question order determine the inputs. The fourth feature is a constant.
 
 I chose the example above after seeing Q4, before running Q8. I repeated
@@ -170,7 +170,7 @@ For a fresh replay use `(s/library deck (s/open-book "local/new-class.edn"))`.
 The run used an M5, llama.cpp b13368, one slot on authenticated loopback
 port 18783, a 2,048-token context, greedy decoding, seed 42, prompt
 caching off and a grammar requiring four digits. Each digit is one token
-here. The [client](../../src/ludens/llama.clj) records prompt lengths and
+here. The [client](../../src/gates/ludens/llama.clj) records prompt lengths and
 the server's chosen-token log probabilities separately from the bits.
 Each book carries the same format and an integrity header. The offline
 game uses those bits exactly. A new inference run can vary with the build

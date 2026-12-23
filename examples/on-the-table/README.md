@@ -1,6 +1,6 @@
 # On the table
 
-[Letter to the players](On-the-table.md) · [Rules and moves](../../src/ludens/order.clj) · [Experiments and assertions](play-again.clj) · [Console](results.txt) · [Positions](run/)
+[Letter to the players](On-the-table.md) · [Rules and moves](../../src/hearings/ludens/order.clj) · [Experiments and assertions](play-again.clj) · [Console](results.txt) · [Positions](run/)
 
 Astra wrote this reply against [a9780ad](https://github.com/Protonk/roboludens/tree/a9780ad1a6c7c9131ee0413add44660f0056cad6). The letter, console and 27 positions are unchanged. We moved the apparatus to `ludens.order`, split off the command log from `act` and adjusted the paths and launcher.
 

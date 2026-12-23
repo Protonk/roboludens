@@ -1,7 +1,8 @@
 .DS_Store
 /.cpcache/
 
-# Personal continuations and manuscripts
+# New continuations and manuscripts stay private. Earlier published hands
+# under these paths stay tracked. Share a new hand under examples/.
 /local/
 /output/
 /tmp/pdfs/

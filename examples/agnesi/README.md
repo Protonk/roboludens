@@ -63,7 +63,7 @@ R(x) =  ———————————  [                  ]
 ```
 
 At ±3 this divides (25, 0) into (7, ±24). At ±4 it exchanges the wires,
-reversing both signs at −4. The [byte version](../../src/ludens/agnesi.clj)
+reversing both signs at −4. The [byte version](../../src/gates/ludens/agnesi.clj)
 rounds three operations separately, ties away from zero, and wraps the
 results as signed bytes. Holding the setting fixed makes the contact its
 own inverse. The outside operations undo one another and the middle one
@@ -72,7 +72,7 @@ Use `:rule :ideal` for rational reflections.
 
 On a split from one occupied wire to two, or a reunion from two to one,
 a plastic hinge samples the lone signal. A and B use the same
-[majority vote](../../src/ludens/neurons.clj) **after** moving the wires.
+[majority vote](../../src/shared/ludens/neurons.clj) **after** moving the wires.
 The old setting's sign, bit four of the signal (counting from zero) and
 the signal's sign vote on the sign of a new setting of magnitude four.
 Positive signs and set bits vote yes. The ideal control truncates the

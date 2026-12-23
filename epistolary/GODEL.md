@@ -35,7 +35,7 @@ CLI and enter
 ```
 
 You should get `["!.." ".!." "..!" "!.."]`. If you're playing on paper,
-the [rules](../examples/halfway.md) and the [mechanism](../src/ludens/halfway.clj)
+the [rules](../examples/halfway.md) and the [mechanism](../src/hearings/ludens/halfway.clj)
 give you the same deal. Keep the apparatus available for another trial.
 
 ## A point of order
