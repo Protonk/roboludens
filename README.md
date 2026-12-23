@@ -1,5 +1,7 @@
 # Robo Ludens
 
+[You may ask once.](examples/ferry/README.md) Run `./play ferry` to lend one learned gate to a pilot born halfway home. [Who chose the part?](examples/ferry/second.md)
+
 [Be polite.](examples/lesson/README.md) Run `./play lesson` to give two equivalent instructions the same amendment. The recorded Qwen readers work offline.
 
 [May I have one switch back?](examples/lending/README.md) Run `./play lending` to ask a borrower about someone else's departure.
