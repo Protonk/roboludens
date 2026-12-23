@@ -2,7 +2,7 @@
   "One instruction and eight hearings. Only the four chosen bits act."
   (:require [clojure.string :as str]
             [ludens.lending :as l]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 (def format-v1
   {:system (str "You operate a hinge. Choose the settings of four switches. "

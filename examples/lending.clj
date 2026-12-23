@@ -2,7 +2,7 @@
   (:require [clojure.repl :refer [source doc]]
             [ludens.lending :as l :refer [start educate inspect transfer hand ask exchange]]
             [ludens.agnesi :as w]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 (def schools [:alone :whole :fixed :pairs :odd :singles])
 

@@ -5,7 +5,7 @@
             [ludens.clock :as clock]
             [ludens.ferry :as f]
             [ludens.lesson :as lesson]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 (def deck (edn/read-string (slurp "examples/lesson/deck.edn")))
 (def extra (assoc deck :last ["You may ask once."]))

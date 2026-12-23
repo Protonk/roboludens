@@ -4,7 +4,7 @@
             [ludens.ferry :as f]
             [ludens.lending :as lending]
             [ludens.lesson :as lesson]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 ;; A request is a complete replay key. Histories are values carried by
 ;; the clerk, never persistent state in either inference server.

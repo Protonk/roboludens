@@ -1,7 +1,7 @@
 (ns ludens.agnesi
   "Two signed bytes meet at a hinge. Only the clerk keeps the sequence of contacts."
   (:require [ludens.neurons :as neurons]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 (defn reflect
   "The ideal reflection in the line through (4,x)."

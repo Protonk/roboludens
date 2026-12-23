@@ -4,7 +4,7 @@
             [ludens.halfway :as h]
             [ludens.order :as o]
             [ludens.return :as stroke]
-            [ludens.save :as save]))
+            [ludens.envelope :as save]))
 
 (defn page [x] (h/page (:desk x)))
 (defn mail [x seat] (o/inbox x seat))

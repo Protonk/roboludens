@@ -1,5 +1,6 @@
 (ns ludens.ferry-test
   (:require [clojure.test :refer [deftest is]]
+            [ludens.envelope :as save]
             [ludens.ferry :as f]))
 
 (load-file "examples/ferry.clj")
@@ -158,7 +159,7 @@
     (is (= [0] (f/letters [])))
     (is (= [92 0] (f/letters [[2 2] [2 2]]))))
   (let [result (e/review :private)]
-    (is (= result (get-in (second (ludens.save/read-record "examples/ferry/review.edn"))
+    (is (= result (get-in (second (save/read-record "examples/ferry/review.edn"))
                           [0 :private])))
     (is (= [2764 2648 2808 2566]
            (mapv #(get-in result [:rights % :home]) [:ordinary :near-only :reserve :force])))
