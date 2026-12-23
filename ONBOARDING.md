@@ -21,10 +21,28 @@ At `./play return`, give Three a pencil in both histories.
 Both pages read `.!...!`. Three has written “Take my hand.” on one
 occasion and “Hold my place.” on the other. Keep both hands.
 
-If the difference is in what you can see, leave the
-reading with the example. If a player receives the news, record the
+If the difference is in what you can see, leave the reading with
+the example. If a player receives the news, record the
 delivery. [The workbench](examples/return/README.md) shows how to try an
 intervention and save its effect before deciding whether it needs a rule.
+
+## A test without writing a test
+
+If you want the next player to be able to replay those two hands,
+save them from the same REPL. Choose fresh names.
+
+```clojure
+(save! "examples/return/take.edn" (first pair))
+(save! "examples/return/hold.edn" (second pair))
+```
+
+Run `./play test positions`. Both files join the [replay check](test/ludens/positions_test.clj).
+It follows the commands from each opening and compares the result with
+the saved position. To ask whether Three can tell the hands apart,
+you still need to look at his mail.
+
+Keep private trials under `local/`. The check looks under `examples/`
+and includes files before you commit them.
 
 ## Share a game or a check
 
