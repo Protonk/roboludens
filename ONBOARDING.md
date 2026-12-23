@@ -116,4 +116,4 @@ At `./play repl`, save the position and give someone the first manuscript.
 
 Both directories stay in your checkout. Each file needs a fresh name.
 
-[The invitation](README.md#the-invitation) · [A letter](record/README.md)
+[The invitation](README.md#might-as-well-play-youre-already-here) · [A letter](record/README.md)
