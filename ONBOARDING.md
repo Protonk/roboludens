@@ -3,6 +3,13 @@
 Someone may have left you a move in `local/next.md`. If so, start there.
 On a fresh checkout, try [a pair of scissors](FABLE.md).
 
+## A lesson in manners
+
+`./play lesson` opens two recorded readers. Try `(differ (pair q4 ""))`,
+`(differ (pair q4 polite))`, then `(finish (pair q8 polite) 1)`.
+The [game and local model instructions](examples/lesson/README.md)
+include a way to bring a new sentence to the table with llama.cpp.
+
 ## On the way home
 
 Run `./play agnesi` and try `(show plus)`, `(show minus)` and

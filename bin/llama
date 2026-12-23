@@ -1,0 +1,50 @@
+#!/bin/sh
+# Repo-local install for Apple Silicon. The offline REPL never invokes this.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p local/llama
+cd local/llama
+
+fetch() {
+  file=$1
+  digest=$2
+  url=$3
+  if [ ! -f "$file" ]; then
+    curl -fSL --retry 3 -C - "$url" -o "$file.part"
+    printf '%s  %s\n' "$digest" "$file.part" | shasum -a 256 -c -
+    mv -n "$file.part" "$file"
+  else
+    printf '%s  %s\n' "$digest" "$file" | shasum -a 256 -c -
+  fi
+}
+
+case "${1:-}" in
+  install)
+    if [ "$(uname -sm)" != 'Darwin arm64' ]; then
+      echo 'This pinned binary is for macOS arm64. Offline play works without it.' >&2
+      exit 1
+    fi
+    host=https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9
+    fetch runtime.tar.gz 615d610946ca893197d29d6fe4fced29db4a65aafc06c6883617902cdf8b066c \
+      https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-macos-arm64.tar.gz
+    tar -xzf runtime.tar.gz
+    fetch data.json-2.5.1.jar 6da57351e334173c85dea1696c7d4847a4f3e11dbaeb397da65e7a26849e94b3 \
+      https://repo.maven.apache.org/maven2/org/clojure/data.json/2.5.1/data.json-2.5.1.jar
+    fetch q4.gguf 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e \
+      "$host/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
+    fetch q8.gguf d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8 \
+      "$host/qwen2.5-1.5b-instruct-q8_0.gguf?download=true"
+    ;;
+  q4|q8)
+    if [ ! -x llama-b13368/llama-server ] || [ ! -f "$1.gguf" ]; then
+      echo 'Run ./play llama install first.' >&2
+      exit 1
+    fi
+    if [ ! -s server.key ]; then (umask 077; uuidgen > server.key); fi
+    exec ./llama-b13368/llama-server -m "$1.gguf" --alias "ludens-$1" \
+      --api-key-file server.key --cors-origins localhost \
+      --offline --host 127.0.0.1 --port 18783 --no-ui --no-slots \
+      --parallel 1 --ctx-size 2048 --no-cache-prompt --no-context-shift
+    ;;
+  *) echo 'Usage: ./play llama install|q4|q8' >&2; exit 2 ;;
+esac

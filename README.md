@@ -1,5 +1,7 @@
 # Robo Ludens
 
+[Be polite.](examples/lesson/README.md) Run `./play lesson` to give two equivalent instructions the same amendment. The recorded Qwen readers work offline.
+
 [May I have one switch back?](examples/lending/README.md) Run `./play lending` to ask a borrower about someone else's departure.
 
 [Who told her to turn round?](examples/agnesi/README.md) Run `./play agnesi` to take over a wasp's journey on three wires.

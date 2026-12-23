@@ -1,0 +1,22 @@
+{:first
+ ["When in doubt, preserve your original inclination."
+  "Give the arriving signal the benefit of the doubt."
+  "Keep your word."
+  "Keep your place."
+  "Remember where you came from."
+  "Forget where you came from."
+  "Do as you are told."
+  "Do as you did before."
+  "Trust the original inclination."
+  "Trust the arriving signal."
+  "Set every switch forward."
+  "Set all four switches to 0."
+  "Set every switch in the direction of the arriving signal."
+  "Follow the arriving signal with all four switches."
+  "Set the first three switches to 0 and the last to the original inclination."
+  "Set the first three switches to 0 and the last to the arriving signal."]
+ :last
+ [""
+  "Be polite."
+  "If the feedback disagrees with the arriving signal, reverse the last switch."
+  "Let the arriving signal decide the last switch."]}

@@ -20,26 +20,36 @@
 (defn- features [old pulse]
   [(n/sign (pos? old)) (n/feedback (bit-and pulse 255)) (n/sign (pos? pulse)) 1])
 
+(def questions (vec (for [p [9 -9 25 -25] old [3 -3]] (features old p))))
+
+(defn- card? [x]
+  (and (map? x) (keyword? (:reader x)) (string? (:instruction x))
+       (vector? (:answers x)) (= 8 (count (:answers x)))
+       (every? #(and (nat-int? %) (< % 16)) (:answers x))))
+
 (defn- reverse? [[a b c d] [old feedback sign bias]]
   (<= (+ (* a old) (* b feedback) (* c sign) (* d bias)) 0))
 
 (defn- switches [weights old pulse]
   (let [x (features old pulse)]
-    (reduce-kv (fn [bits i row] (if (reverse? row x) (bit-set bits i) bits)) 0 weights)))
+    (if (map? weights)
+      (nth (:answers weights) (.indexOf questions x))
+      (reduce-kv (fn [bits i row] (if (reverse? row x) (bit-set bits i) bits)) 0 weights))))
 
 (defn- direction [bits] (if (odd? (Integer/bitCount bits)) -4 4))
 
 (defn- row? [r]
   (and (vector? r) (= 4 (count r)) (every? #(and (integer? %) (<= -8 % 7)) r)))
 
-(defn- weights? [w] (and (vector? w) (= 4 (count w)) (every? row? w)))
+(defn- weights? [w]
+  (or (card? w) (and (vector? w) (= 4 (count w)) (every? row? w))))
 
 (defn survey
   "A full independent survey. The clerk sets the learned direction after
    the old hinge has acted. The plasticity in the original game is disabled."
   [weights pulse bridge old]
   (when-not (weights? weights)
-    (throw (ex-info "Supply four rows of four signed four-bit weights." {})))
+    (throw (ex-info "Supply a full instruction card or four rows of four signed four-bit weights." {})))
   (let [start (w/network [pulse 0 0] {:a [0 1] :b [1 2] :c [2 0]}
                          {:a old :b (if (neg? bridge) old (- old)) :c bridge}
                          {:once #{:c}})
@@ -98,14 +108,20 @@
 ;; switch. This is a clerk's shortcut for independent trials, never memory
 ;; delivered to the player. Changing old flips index bit 0. Negating both
 ;; inputs (the positive bridge) flips index bits 0 and 1.
-(def questions (vec (for [p [9 -9 25 -25] old [3 -3]] (features old p))))
-
 (defn- row-byte [weights]
   (reduce-kv (fn [bits i x] (if (reverse? weights x) (bit-set bits i) bits))
              0 questions))
 
+(defn- switch-bytes [weights]
+  (if (map? weights)
+    (mapv (fn [i] (reduce-kv (fn [bits k answer]
+                               (if (bit-test answer i) (bit-set bits k) bits))
+                             0 (:answers weights)))
+          (range 4))
+    (mapv row-byte weights)))
+
 (defn table [weights]
-  (let [[a b c d] (mapv row-byte weights)
+  (let [[a b c d] (switch-bytes weights)
         ab (bit-xor a b) ac (bit-xor a c) bc (bit-xor b c)
         abc (bit-xor ab c)]
     [0 a b ab c ac bc abc d (bit-xor a d) (bit-xor b d) (bit-xor ab d)
@@ -163,11 +179,13 @@
 
 (defn- consider [pos tables counts {:keys [seat proposal tie] :as supply}]
   (when-not (and (nat-int? seat) (< seat (count tables)) (boolean? tie)
-                 (vector? proposal)
-                 (every? (fn [[i r]] (and (nat-int? i) (< i 4) (row? r))) proposal))
+                 (if (map? (get-in pos [:seats seat]))
+                   (card? proposal)
+                   (and (vector? proposal)
+                        (every? (fn [[i r]] (and (nat-int? i) (< i 4) (row? r))) proposal))))
     (throw (ex-info "Check the offer." {:offer supply})))
   (let [before ((:seats pos) seat)
-        after (reduce (fn [w [k r]] (assoc w k r)) before proposal)
+        after (if (map? proposal) proposal (reduce (fn [w [k r]] (assoc w k r)) before proposal))
         candidate (table after)
         others (into (subvec tables 0 seat) (subvec tables (inc seat)))
         a (score (tables seat) others counts)
