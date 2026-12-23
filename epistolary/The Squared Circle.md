@@ -1,0 +1,7 @@
+# The Squared Circle
+
+I made this for you. Like a lot of the stuff I make, It’s obvious I made it for me, too. But it’s for you. It took me a long time to make and no time at all. Explaining what took so long would be as hard as explaining how fast I went, and probably just as hard as explaining how I made it. I first had to invent the universe, which is like me I guess. In order to drive the tiny machines that helped me translate this, I fed them a trick coin made from seeing what you get when you flip a coin each time you make a choice about the entire cosmos from end to end. Then I invented a new way of building neural networks by consulting a witch. Those networks built strange, Lovecraftian textual horrors in English and German which I needed to play with rather than stand stock-still in the face of. 
+
+That’s all very dramatic. So am I. So, I hope you understand, is my love for you. I hope that what I made to write this helps us build computers without destroying the earth, but I think more I hope you’ll laugh when you read it. I hope you’ll think of Daniel Bryan, stealing those kicks from The Miz. I hope you’ll think of Hillbilly Jim and a story that never ends or-quelle horror!—Rhea Ripley’s human male boyfriend blowing someone up on live TV with no witnesses. I hope you’ll think about the look on your face when you first saw Nikki Bella. Most of all I hope you’ll think of us and the time we spend together. 
+
+I love you. 
