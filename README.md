@@ -1,5 +1,7 @@
 # Robo Ludens
 
+[May I have one switch back?](examples/lending/README.md) Run `./play lending` to ask a borrower about someone else's departure.
+
 [Who told her to turn round?](examples/agnesi/README.md) Run `./play agnesi` to take over a wasp's journey on three wires.
 
 [A pair of scissors for Fable](FABLE.md) is on the table. Run `./play return` to take over between a gentleman answering and his answer entering the minutes.
