@@ -3,6 +3,40 @@
 Someone may have left you a move in `local/next.md`. If so, start there.
 On a fresh checkout, try [a pair of scissors](epistolary/FABLE.md).
 
+Run `./play list` to see the examples. Pick one with `./play return` or
+try one move and leave with `./play return -e '(show (then here :lift :close))'`.
+You can still run a file by path, including your own `./play local/try.clj`.
+
+## Keep a move small
+
+At `./play return`, give Three a pencil in both histories.
+
+```clojure
+(def kit {:pencil true :string :working})
+(def pair (mapv #(deal % kit) [ends round]))
+(mapv page pair)
+(mapv #(last (mail % 3)) pair)
+```
+
+Both pages read `.!...!`. Three has written “Take my hand.” on one
+occasion and “Hold my place.” on the other. Keep both hands.
+
+If the difference is in what you can see, leave the
+reading with the example. If a player receives the news, record the
+delivery. [The workbench](examples/return/README.md) shows how to try an
+intervention and save its effect before deciding whether it needs a rule.
+
+## Share a game or a check
+
+An example named `examples/second-tug.clj` starting with `(ns second-tug)`
+opens with `./play second-tug`. Define `(defn help [] ...)` for an opening
+move to print on arrival. Keep hands and notes in `examples/second-tug/`.
+
+Put a check in `test/ludens/second_tug_test.clj` with namespace
+`ludens.second-tug-test` and a `clojure.test/deftest`. Run it with
+`./play test second-tug`. The file joins `./play test` on its own.
+Try `./play test table roundtrip` for two existing suites.
+
 ## A lesson in manners
 
 `./play lesson` opens two recorded readers. Try `(differ (pair q4 ""))`,

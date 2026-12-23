@@ -6,12 +6,20 @@ case "${1:-}" in
   "")   set -- noon.clj ;;
   repl) shift; set -- -i noon.clj -e "(do (in-ns 'noon) nil)" -r "$@" ;;
   llama) shift; exec ./bin/llama "$@" ;;
-  agnesi|ferry|lending|lesson|return|roundtrip)
-    game=$1
-    shift
-    if [ "$#" -eq 0 ]; then set -- -e '(help)' -r; fi
-    set -- -i "examples/$game.clj" -e "(do (in-ns '$game) nil)" "$@" ;;
   test) shift; set -- -m ludens.tests "$@" ;;
+  list)
+    for file in examples/*.clj; do basename "$file" .clj; done
+    exit 0 ;;
+  [!a-z]*|*[!a-z0-9-]*) ;; # Leave paths and clojure.main options alone.
+  *)
+    if [ -f "examples/$1.clj" ]; then
+      file=examples/$1.clj
+      namespace=$1
+      if [ "$1" = catch ]; then namespace=ring; fi
+      shift
+      if [ "$#" -eq 0 ]; then set -- -e "(when-let [f (resolve 'help)] (f))" -r; fi
+      set -- -i "$file" -e "(do (in-ns '$namespace) nil)" "$@"
+    fi ;;
 esac
 
 # A local copy of the three runtime jars also works away from the network.
