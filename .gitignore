@@ -4,6 +4,15 @@
 # New continuations and manuscripts stay private. Earlier published hands
 # under these paths stay tracked. Share a new hand under examples/.
 /local/
-/output/
+/output/*
+
+# Only the public reading copy is published. The copy with the introduction
+# stays ignored under output/pdf/private/.
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/public/
+/output/pdf/public/*
+!/output/pdf/public/PUBLIC - The World Where We Wrestle.pdf
+
 /tmp/pdfs/
 /.press/
